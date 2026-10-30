@@ -50,3 +50,6 @@ next-env.d.ts
 /playwright/.cache/
 # lighthouse
 /.lighthouseci/
+
+# agent worktrees
+.claude/worktrees/
