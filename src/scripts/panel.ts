@@ -8,7 +8,7 @@ export function initPanel(root: ParentNode = document): () => void {
   const body = panel?.querySelector<HTMLElement>('[data-panel-body]');
   if (!panel || !body) return () => {};
   const idle = panel.querySelector<HTMLElement>('.panel-idle');
-  const active = () => matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+  const active = () => matchMedia('(max-width: 899px), (pointer: coarse)').matches;
   const off = new AbortController();
   root.addEventListener('probe', (e) => {
     const { key } = (e as ProbeEvent).detail;

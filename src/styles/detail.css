@@ -25,9 +25,33 @@ svg .cord { fill: none; stroke: var(--red); stroke-width: 1.6; pointer-events: n
 svg .ext { fill: none; stroke: var(--red); stroke-width: 2; transition: stroke-dashoffset .22s cubic-bezier(.4, 0, .2, 1); }
 svg .pr.on .ext { stroke-dashoffset: 0; }
 
+/* ---- details pane: the intro column on laptops. The heading block stays put; below it the intro and the part's
+   details share one fixed frame and crossfade in place. Elsewhere the intro reads in full and the part page is unused. */
+.pg-part, .dots { display: none; }
+@media (min-width: 900px) and (pointer: fine) {
+  .intro { align-self: stretch; display: flex; flex-direction: column; min-height: 0; max-width: none; padding-bottom: 0; }
+  .intro-top { flex: none; height: var(--top-h); }
+  .pane { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--rule); background: var(--paper); }
+  .pg { position: absolute; inset: 0; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .25s ease-out; }
+  .pg.on { opacity: 1; pointer-events: auto; }
+  .pg-intro { padding: 20px 22px 40px; }
+  .pg-intro > :first-child { margin-top: 0; }
+  .pg-part { display: block; padding-bottom: 40px; }
+  .pg-part .dt-hd { padding: 10px 22px; font-size: 19px; }
+  .pg-part .dt-hd span { font-size: 13px; }
+  .pg-part .dt-bd { padding: 14px 22px; }
+  .pg-part .dt-bd p { font-size: 18px; line-height: 1.4; }
+  .pg-part .dt-bd .dt-small { margin-top: 10px; font-size: 13px; }
+  .pg-part .dt-bd .dt-small:first-child { margin-top: 0; }
+  .pg-part .dt-bd .dt-act { margin-top: 12px; font-size: 14px; }
+  .dots { display: flex; gap: 5px; position: absolute; left: 22px; bottom: 16px; }
+  .dots i { width: 7px; height: 7px; border: 1px solid var(--ink-2); }
+  .dots i.on { background: var(--ink); border-color: var(--ink); }
+}
+
 /* ---- detail panel: phones and touch screens only ---- */
 .panel { display: none; }
-@media (max-width: 640px), (pointer: coarse) {
+@media (max-width: 899px), (pointer: coarse) {
   .panel { display: block; position: fixed; inset: auto 0 0 0; z-index: 10; min-height: 88px; max-height: 42svh; overflow-y: auto;
     padding: 10px var(--gut) calc(12px + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--paper) 94%, transparent);
     border-top: 1.5px solid var(--ink); box-shadow: 0 -10px 24px rgba(0, 0, 0, .55);
@@ -38,5 +62,5 @@ svg .pr.on .ext { stroke-dashoffset: 0; }
   body { padding-bottom: 120px; }   /* the end of the page can scroll clear of the panel */
 }
 @media (prefers-reduced-motion: reduce) {
-  .card, svg .cord, svg .ext { transition: none; }
+  .card, svg .cord, svg .ext, .pg { transition: none; }
 }

@@ -23,3 +23,55 @@ for (const [path, name] of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test.describe('details pane: desktop', () => {
+  test.skip(({ isMobile }) => isMobile, 'desktop only');
+
+  test('the pane sits in the same place on every page, and every heading fits on one line', async ({ page }) => {
+    for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(size);
+      let first: { x: number; y: number; width: number } | null = null;
+      for (const [path] of ROUTES) {
+        await page.goto(path);
+        const b = (await page.locator('[data-pane]').boundingBox())!;
+        first ??= b;
+        expect([b.x, b.y, b.width], `${path} at ${size.width}`).toEqual([first.x, first.y, first.width]);
+        const h1 = page.locator('h1');
+        const lh = await h1.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight));
+        expect((await h1.boundingBox())!.height, `${path} h1 on one line`).toBeLessThan(lh * 1.5);
+      }
+    }
+  });
+
+  test('an intro taller than the pane scrolls inside it', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/fixture');
+    await expect(page.locator('[data-pane-intro]')).toHaveCSS('overflow-y', 'auto');
+  });
+
+  test('Contact: the address and Copy button sit above the pane, not in it', async ({ page }) => {
+    await page.goto('/contact');
+    await expect(page.locator('#addr')).toBeVisible();
+    await expect(page.locator('[data-pane] #addr, [data-pane] [data-copy-btn]')).toHaveCount(0);
+  });
+
+  test('640–899 px with a mouse: the bottom panel, no pane frame', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto('/fixture');
+    await expect(page.locator('[data-panel]')).toBeVisible();
+    await expect(page.locator('[data-pane-dots]')).toBeHidden();
+    await expect(page.locator('[data-pane]')).toHaveCSS('border-top-width', '0px');
+  });
+});
+
+test.describe('details pane: phone', () => {
+  test.skip(({ isMobile }) => !isMobile, 'phone only');
+
+  test('the intro reads in full, with no pane frame', async ({ page }) => {
+    await page.goto('/about');
+    await expect(page.locator('[data-pane]')).toHaveCSS('border-top-width', '0px');
+    await expect(page.locator('[data-pane-dots]')).toBeHidden();
+    await expect(page.locator('[data-pane-part]')).toBeHidden();
+    await expect(page.locator('.lede')).toBeVisible();
+  });
+});

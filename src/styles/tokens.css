@@ -22,6 +22,8 @@
   --ok: #4fe08a;                                            /* on/ok LEDs only */
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --gut: clamp(16px, 4.4vw, 64px);
+  --col-w: 28rem;                                           /* the intro / details column, the same on every page */
+  --top-h: 8.75rem;                                         /* its heading block, so every pane starts at the same height */
   --glow: drop-shadow(0 0 2px var(--neon)) drop-shadow(0 0 12px color-mix(in oklab, var(--neon) 55%, transparent));
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;

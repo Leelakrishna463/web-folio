@@ -50,7 +50,7 @@ a:hover { color: var(--red); }
 
 @media (min-width: 900px) {
   body { height: 100svh; }
-  .stage { display: grid; grid-template-columns: fit-content(var(--intro-w, 32rem)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  .stage { display: grid; grid-template-columns: var(--col-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
     column-gap: clamp(16px, 2vw, 32px); align-items: center; overflow: hidden; }
   .stage > figure { align-self: stretch; }
 }

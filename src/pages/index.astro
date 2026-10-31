@@ -69,7 +69,7 @@ const NR = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
 ---
 <Base title={`${profile.name} · ${profile.role} (${profile.partNumber})`} glowAt="64% 52%" current="overview" resumeUrl={profile.resumeUrl}
       description={`${profile.name}, a ${profile.role.toLowerCase()} in ${profile.city} (${profile.coreStack.slice(0, 3).join(', ')}), drawn as a motherboard: every part is a section, and every part connects only to the CPU.`}>
-  <Stage introWidth="27rem">
+  <Stage>
     <Intro heading={profile.partNumber} role={profile.headline} lede={profile.summary}>
       <p class="status"><i aria-hidden="true"></i>Status: {profile.status.active ? 'Active' : 'Away'} <span>{profile.status.text}</span></p>
       <ul class="quick">
@@ -130,6 +130,5 @@ const NR = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
   .status i { width: 9px; height: 9px; background: var(--ok); flex: none; animation: en 2.4s ease-in-out infinite; }
   .status span { color: var(--ink-2); font-weight: 500; }
   @keyframes en { 50% { opacity: .25; } }
-  @media (min-width: 900px) { .intro :global(.role) { max-width: 26ch; } }
   @media (prefers-reduced-motion: reduce) { .status i { animation: none; } }
 </style>

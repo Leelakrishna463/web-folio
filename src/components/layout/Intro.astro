@@ -1,11 +1,23 @@
 ---
-// The page's readable column: heading, role line, lede, then whatever the page adds (lists, buttons, hint)
+// The page's readable column. On laptops it is the details pane: the heading and role line stay put on top (with the
+// page's `fixed` slot, e.g. Contact's address), and below them the pane shows the intro (lede, then whatever the page
+// adds) until a part is hovered, focused or cycled to; then that part's details take its place (scripts/pane.ts).
+// Elsewhere the intro simply reads in full.
 interface Props { heading: string; role?: string; lede?: string }
 const { heading, role, lede } = Astro.props;
 ---
 <section class="intro" aria-labelledby="page-heading">
-  <h1 id="page-heading">{heading}</h1>
-  {role && <p class="role">{role}</p>}
-  {lede && <p class="lede">{lede}</p>}
-  <slot />
+  <div class="intro-top">
+    <h1 id="page-heading">{heading}</h1>
+    {role && <p class="role">{role}</p>}
+    <slot name="fixed" />
+  </div>
+  <div class="pane" data-pane data-page="intro">
+    <div class="pg pg-intro on" data-pane-intro>
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+    <div class="pg pg-part" data-pane-part aria-hidden="true"></div>
+    <div class="dots" data-pane-dots aria-hidden="true"></div>
+  </div>
 </section>

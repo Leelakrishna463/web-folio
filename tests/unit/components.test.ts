@@ -6,6 +6,7 @@ import Trace from '../../src/components/svg/Trace.astro';
 import EdgeConnector from '../../src/components/svg/EdgeConnector.astro';
 import Figure from '../../src/components/svg/Figure.astro';
 import Ghost from '../../src/components/svg/Ghost.astro';
+import Intro from '../../src/components/layout/Intro.astro';
 import { fingers } from '../../src/lib/geom/edge';
 
 let c: AstroContainer;
@@ -142,5 +143,17 @@ describe('lettering fits its part', () => {
     expect(sizeOf(html, stack) * 0.56 * stack.length).toBeLessThanOrEqual(room - 64);
     const result = `→ ${project.result}`;
     expect(sizeOf(html, result) * 0.5 * result.length).toBeLessThanOrEqual(room);
+  });
+});
+
+describe('Intro', () => {
+  it('puts heading and role above the pane, and the lede and slot in its intro page', async () => {
+    const html = await c.renderToString(Intro, { props: { heading: 'H', role: 'R', lede: 'L' }, slots: { default: '<p>S</p>', fixed: '<p>F</p>' } });
+    const top = html.slice(html.indexOf('intro-top'), html.indexOf('data-pane'));
+    expect(top).toContain('>H</h1>'); expect(top).toContain('>R</p>'); expect(top).toContain('<p>F</p>');
+    const intro = html.slice(html.indexOf('data-pane-intro'), html.indexOf('data-pane-part'));
+    expect(intro).toContain('>L</p>'); expect(intro).toContain('<p>S</p>');
+    expect(html).toMatch(/data-pane-part[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-pane-part/);
+    expect(html).toContain('data-page="intro"');
   });
 });
