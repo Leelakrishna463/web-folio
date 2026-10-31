@@ -1,4 +1,4 @@
-// What a probe-able part says, for the popup card, the phone panel and the screen-reader list
+// What a probe-able part says, for the details pane, the phone panel and the screen-reader list
 export type Row = { small: string } | { text: string } | { load: 1 | 2 | 3; text: string } | { act: string };
 export interface Detail { key: string; title: string; tag?: string; rows: Row[] }
 

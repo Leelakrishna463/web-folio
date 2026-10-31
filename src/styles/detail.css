@@ -1,4 +1,4 @@
-/* the two places a part's details appear: a popup card beside the drawing (fine pointers) and a panel docked to the
+/* the two places a part's details appear: the details pane in the intro column (laptops) and a panel docked to the
    bottom of the screen (phones and touch). Both are filled from the same <template data-detail>. */
 
 /* ---- shared detail markup ---- */
@@ -15,13 +15,7 @@
 .sq i { width: 9px; height: 9px; border: 1.5px solid var(--ink); }
 .sq i.f { background: var(--ink); }
 
-/* ---- popup card: grows out of the cord's landing point once the cord has run out ---- */
-.card { position: absolute; z-index: 5; pointer-events: none; width: var(--w, 260px); background: var(--paper);
-  border: 1.4px solid var(--ink); box-shadow: 0 0 14px color-mix(in oklab, var(--neon) 35%, transparent);
-  opacity: 0; transform: scale(.35); transform-origin: var(--o, 0 0);
-  transition: opacity .12s ease-out var(--d, .22s), transform .26s var(--ease-out) var(--d, .22s); }
-.card.in { opacity: 1; transform: none; }
-svg .cord { fill: none; stroke: var(--red); stroke-width: 1.6; pointer-events: none; transition: stroke-dashoffset .2s linear .22s; }
+/* ---- a probed part's lead shooting out ---- */
 svg .ext { fill: none; stroke: var(--red); stroke-width: 2; transition: stroke-dashoffset .22s cubic-bezier(.4, 0, .2, 1); }
 svg .pr.on .ext { stroke-dashoffset: 0; }
 
@@ -62,5 +56,5 @@ svg .pr.on .ext { stroke-dashoffset: 0; }
   body { padding-bottom: 120px; }   /* the end of the page can scroll clear of the panel */
 }
 @media (prefers-reduced-motion: reduce) {
-  .card, svg .cord, svg .ext, .pg { transition: none; }
+  svg .ext, .pg { transition: none; }
 }

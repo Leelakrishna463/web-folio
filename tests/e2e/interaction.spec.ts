@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { expectCardsInViewport } from './helpers';
 
 test.describe('desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop pointer only');
@@ -12,16 +11,70 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide .net[data-net~="beta"]')).not.toHaveClass(/\blive\b/);
   });
 
-  test('hover opens a popup card with the part\'s details', async ({ page }) => {
+  test('hover shows the part in the pane; leaving brings the intro back', async ({ page }) => {
     await page.goto('/fixture');
     await page.locator('svg.wide [data-key="beta"]').hover();
-    await expect(page.locator('.card.in')).toContainText('BETA PART');
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await expect(page.locator('[data-pane-part]')).toContainText('BETA PART');
+    await expect(page.locator('[data-pane-intro]')).toHaveCSS('opacity', '0');
+    await expect(page.locator('[data-pane-intro]')).toHaveCSS('pointer-events', 'none');
+    await page.mouse.move(2, 2);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+    await expect(page.locator('[data-pane-intro]')).toHaveCSS('opacity', '1');
   });
 
-  test('card stays in viewport at 1280x720', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
+  test('moving straight from one part to the next never shows the intro', async ({ page }) => {
     await page.goto('/fixture');
-    await expectCardsInViewport(page);
+    await page.locator('svg.wide [data-key="alpha"]').hover();
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await page.evaluate(() => {
+      const w = window as unknown as { __pages: (string | null)[] }, pane = document.querySelector('[data-pane]')!;
+      w.__pages = [];
+      new MutationObserver(() => w.__pages.push(pane.getAttribute('data-page'))).observe(pane, { attributes: true, attributeFilter: ['data-page'] });
+    });
+    const b = (await page.locator('svg.wide [data-key="beta"]').boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+    await expect(page.locator('[data-pane-part]')).toContainText('BETA PART');
+    expect(await page.evaluate(() => (window as unknown as { __pages: string[] }).__pages)).not.toContain('intro');
+  });
+
+  test('rapid hovers end on the last part', async ({ page }) => {
+    await page.goto('/fixture');
+    for (const k of ['alpha', 'beta', 'gamma']) await page.locator(`svg.wide [data-key="${k}"]`).hover();
+    await page.waitForTimeout(400);
+    await expect(page.locator('[data-pane-part]')).toContainText('GAMMA LINK');
+    await expect(page.locator('[data-pane-part]')).not.toContainText('BETA PART');
+  });
+
+  test('the pointer in the pane keeps the page up; leaving the pane brings the intro back', async ({ page }) => {
+    await page.goto('/fixture');
+    await page.locator('svg.wide [data-key="beta"]').hover();
+    await page.locator('[data-pane]').hover();
+    await page.waitForTimeout(500);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await expect(page.locator('svg.wide [data-key="beta"]')).toHaveClass(/\bon\b/);
+    await page.mouse.move(page.viewportSize()!.width - 2, 2);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+  });
+
+  test('Escape and tabbing into the intro both bring the intro back', async ({ page }) => {
+    await page.goto('/fixture');
+    await page.locator('svg.wide [data-key="alpha"]').focus();
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+    await page.locator('svg.wide [data-key="alpha"]').focus();
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await page.getByRole('link', { name: 'Fixture action' }).focus();
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+  });
+
+  test('one square per page, the current one filled', async ({ page }) => {
+    await page.goto('/fixture');
+    await expect(page.locator('[data-pane-dots] i')).toHaveCount(4);
+    await page.locator('svg.wide [data-key="beta"]').hover();
+    await expect(page.locator('[data-pane-dots] i.on')).toHaveCount(1);
+    await expect(page.locator('[data-pane-dots] i').nth(2)).toHaveClass(/\bon\b/);
   });
 
   test('keyboard: ArrowRight moves focus to the next part, Escape clears', async ({ page }) => {
@@ -78,11 +131,11 @@ test.describe('phone', () => {
     await expect(panel).toContainText('Second line about beta.');
   });
 
-  test('nothing opens by itself, and no popup cards', async ({ page }) => {
+  test('nothing opens by itself', async ({ page }) => {
     await page.goto('/fixture');
     await page.waitForTimeout(5000);
     await expect(page.locator('.pr.on')).toHaveCount(0);
-    await expect(page.locator('.card.in')).toHaveCount(0);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
   });
 
   test('a tap is announced once: the panel is not a live region', async ({ page }) => {
@@ -119,6 +172,16 @@ test('page transitions leave one panel listener, not one per page', async ({ pag
   }
   await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __probe: unknown[] }).__probe.length))).toBe(4);
   expect(await page.evaluate(() => (window as unknown as { __probe: (AbortSignal | undefined)[] }).__probe.filter((s) => !s || !s.aborted).length)).toBe(1);
+});
+
+test('no popup card on any page', async ({ page }) => {
+  for (const path of ['/', '/about', '/skills', '/experience', '/projects', '/contact', '/fixture']) {
+    await page.goto(path);
+    await page.locator('svg[data-figure]:visible .pr').first().hover();
+    await page.waitForTimeout(300);
+    await expect(page.locator('.card'), path).toHaveCount(0);
+    await expect(page.locator('svg .cord'), path).toHaveCount(0);
+  }
 });
 
 test('reduced motion: nothing animates', async ({ page }) => {

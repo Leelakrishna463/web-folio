@@ -55,7 +55,7 @@ const narrowRender = list.flatMap((p, i) => [0, 1].map((l) => {
       <p class="hint">Hover, tab or tap a memory chip to read the project.</p>
     </Intro>
     <Figure label={`${profile.name}'s projects drawn as a graphics card wired to the CPU. The GPU renders each project into its own memory chip: problem, fix and result.`}
-            wide={[1000, 740]} narrow={[360, 750]} tour={list.map((p) => p.id)} cardWidth={230}>
+            wide={[1000, 740]} narrow={[360, 750]} tour={list.map((p) => p.id)}>
       <Fragment slot="wide">
         <Ghost kind="ram" x={120} y={24} w={420} h={66} />
         <Ghost kind="ssd" x={40} y={650} w={270} h={62} />

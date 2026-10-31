@@ -69,9 +69,3 @@ const stack = profile.coreStack.slice(0, 3).map((s) => s.toUpperCase());
   </Stage>
 </Base>
 
-<style>
-  /* a fact pin's name tag fades as its popup takes over */
-  :global(svg .pintag) { transition: opacity .15s ease-out; }
-  :global(svg .pr.on .pintag) { opacity: 0; }
-  @media (max-width: 640px), (pointer: coarse) { :global(svg .pr.on .pintag) { opacity: 1; } }
-</style>

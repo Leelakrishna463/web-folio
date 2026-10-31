@@ -30,11 +30,11 @@ CI (`.github/workflows/ci.yml`) runs check → unit → e2e → build → Lighth
 |---|---|
 | `src/data/api/v1/*.json` | All site content, API-shaped (profile, about, skills, experience, projects). Also served at `/api/v1/<name>.json`. |
 | `src/lib/api.ts`, `schema.ts` | `getResource(name)`: reads the JSON at build time, or `${LEE_API_BASE}/v1/<name>` when set; zod-validated, fails the build loudly. |
-| `src/lib/geom/` | DOM-free geometry: paths/chamfer/rotate, 8-lane buses + LEE bit patterns, edge connectors, popup placement router. |
+| `src/lib/geom/` | DOM-free geometry: paths/chamfer/rotate, 8-lane buses + LEE bit patterns, edge connectors. |
 | `src/components/svg/` | Reusable drawing pieces: Figure (wide + narrow builds), Chip, Probe, Pins, Net, Trace, EdgeConnector, Socket, Led, Tag, Ghost, Lines, Screw, CpuPin. |
 | `src/components/parts/` | Page parts: Cpu, Dimm, RoleChip, VramChip, NicCard, and `board/` (Overview's small parts). |
 | `src/components/layout/` | Base, Header, Intro, Stage, Details (per-part `<template>`s + screen-reader list), DetailPanel. |
-| `src/scripts/` | Client runtime, ~9 KB gz: probe, card (popup; routing lazy-loaded), panel (phone), blips, tour, copy; booted by `figure.ts`. |
+| `src/scripts/` | Client runtime, ~9 KB gz: probe, pane (details pane), panel (phone), blips, tour, copy; booted by `figure.ts`. |
 | `src/pages/` | `/`, `/about`, `/skills`, `/experience`, `/projects`, `/contact`. |
 | `tests/` | `unit/` (Vitest), `e2e/` (Playwright), `fixtures/` (test-only `/fixture` page, injected when `LEE_FIXTURES=1`). |
 | `design/` | The approved static design pages (`lee-*.html` + `ds/`). **Visual reference only**; the site is built in `src/`. |
@@ -54,10 +54,11 @@ RAM = Skills, SSD = Experience, GPU = Projects, NIC = Contact, the whole board =
   rounded shoulders) seated in thick sockets that cover the finger tips.
 - **Traces:** straight runs with 45° bends only. Overview buses are one 8-lane shape rotated a quarter turn per side.
 - **Hover/probe:** the part keeps its colours and glows; its nets light; lit buses carry "LEE" in ASCII, one bit per lane.
-- **Popups:** open in clear space, reached by a square-cornered cord; never cover a part or lettering; stay on screen.
+- **Details pane:** the left column; its resting page is the page's intro; hovering, focusing or the cycle swaps it
+  to the part's details in place. Same width and position on every page; heading and role (Contact: the email) stay put.
 - **Rest of the board:** blurred ghosts behind the focused part, each a link to its section.
 - **Motion:** calm; blips at a constant pace; tour on section pages only (desktop); all off under reduced motion.
-- **Phone:** no ghosts, no tour, no popups, no blips; minimal static lines; tapping a part fills a docked bottom panel.
+- **Phone:** no ghosts, no tour, no pane, no blips; minimal static lines; tapping a part fills a docked bottom panel.
 
 ## Rejected (never bring back)
 

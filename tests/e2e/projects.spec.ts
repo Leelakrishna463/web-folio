@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectCardsInViewport } from './helpers';
+import { expectPaneSteady } from './helpers';
 import projects from '../../src/data/api/v1/projects.json' with { type: 'json' };
 
 const list = projects.projects;
@@ -29,17 +29,10 @@ test.describe('desktop', () => {
     await expect(page.locator(`svg.wide .net.live[data-net~="${list[0].id}"]`)).toHaveCount(0);
   });
 
-  test('popup cards stay in the window and never cover another chip', async ({ page }) => {
+  test('every part shows in the pane, which never moves', async ({ page }) => {
     await page.goto('/projects');
     await page.locator('svg.wide').hover({ position: { x: 2, y: 2 } });
-    await expectCardsInViewport(page);
-    await page.locator(`svg.wide [data-key="${list[1].id}"]`).hover();
-    const card = (await page.locator('.card.in').boundingBox())!;
-    for (const other of [list[0], list[2]]) {
-      const b = (await page.locator(`svg.wide [data-key="${other.id}"] rect.body`).first().boundingBox())!;
-      const overlap = Math.min(card.x + card.width, b.x + b.width) > Math.max(card.x, b.x) && Math.min(card.y + card.height, b.y + b.height) > Math.max(card.y, b.y);
-      expect(overlap, `card covers ${other.id}`).toBe(false);
-    }
+    await expectPaneSteady(page);
   });
 });
 

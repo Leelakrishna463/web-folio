@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectCardsInViewport } from './helpers';
+import { expectPaneSteady } from './helpers';
 import profile from '../../src/data/api/v1/profile.json' with { type: 'json' };
 
 test('renders every fact from the API data', async ({ page }) => {
@@ -42,16 +42,25 @@ test.describe('desktop', () => {
     await expect(btn).toHaveText('Copy');
   });
 
+  test('Copy works while a part is up', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/contact');
+    await page.locator('svg.wide [data-key="ctrl"]').hover();
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await page.locator('[data-copy-btn]').click();
+    await expect(page.locator('[data-copy-btn]')).toHaveText('Copied');
+  });
+
   test('link LEDs are green, activity LEDs blink', async ({ page }) => {
     await page.goto('/contact');
     await expect(page.locator('svg.wide .led.ok')).toHaveCount(4);
     await expect(page.locator('svg.wide .led.blink')).toHaveCount(4);
   });
 
-  test('popup cards stay in the window', async ({ page }) => {
+  test('every part shows in the pane, which never moves', async ({ page }) => {
     await page.goto('/contact');
     await page.locator('svg.wide').hover({ position: { x: 2, y: 2 } });
-    await expectCardsInViewport(page);
+    await expectPaneSteady(page);
   });
 });
 

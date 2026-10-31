@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectCardsInViewport } from './helpers';
+import { expectPaneSteady } from './helpers';
 import experience from '../../src/data/api/v1/experience.json' with { type: 'json' };
 
 const roles = experience.roles;
@@ -33,10 +33,10 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide')).toContainText('NOW');
   });
 
-  test('popup cards stay in the window', async ({ page }) => {
+  test('every part shows in the pane, which never moves', async ({ page }) => {
     await page.goto('/experience');
     await page.locator('svg.wide').hover({ position: { x: 2, y: 2 } });
-    await expectCardsInViewport(page);
+    await expectPaneSteady(page);
   });
 });
 

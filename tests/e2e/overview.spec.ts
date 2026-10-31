@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectCardsInViewport } from './helpers';
+import { expectPaneSteady } from './helpers';
 import profile from '../../src/data/api/v1/profile.json' with { type: 'json' };
 import skills from '../../src/data/api/v1/skills.json' with { type: 'json' };
 import projects from '../../src/data/api/v1/projects.json' with { type: 'json' };
@@ -48,9 +48,9 @@ test.describe('desktop', () => {
     expect(bad).toBe(0);
   });
 
-  test('popup cards stay in the window', async ({ page }) => {
+  test('every part shows in the pane, which never moves', async ({ page }) => {
     await page.goto('/');
-    await expectCardsInViewport(page);
+    await expectPaneSteady(page);
   });
 });
 

@@ -3,7 +3,7 @@
 // Port of design/ds/ds.js figure().
 
 export type Source = 'hover' | 'focus' | 'tap' | 'key' | 'tour';
-export interface Probe { show(key: string | null, source: Source): void; readonly svg: SVGSVGElement }
+export interface Probe { show(key: string | null, source: Source): void; readonly svg: SVGSVGElement; readonly pinned: string | null }
 export type ProbeEvent = CustomEvent<{ key: string | null; part: SVGGElement | null; source: Source }>;
 
 const coarse = () => matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -51,5 +51,5 @@ export function initProbe(svg: SVGSVGElement): Probe {
       if (step) { e.preventDefault(); parts[(i + step + parts.length) % parts.length].focus(); }
     });
   });
-  return { show, svg };
+  return { show, svg, get pinned() { return pinned; } };
 }
