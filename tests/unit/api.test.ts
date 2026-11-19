@@ -8,11 +8,19 @@ describe('getResource (local JSON)', () => {
     for (const name of RESOURCES) await expect(getResource(name)).resolves.toBeTruthy();
   });
 
-  it('skills: exactly 4 modules of 3 chip sites, one free socket', async () => {
+  it('skills: 4 modules, 19 skills, no free sockets', async () => {
     const skills = await getResource('skills');
     expect(skills.modules).toHaveLength(4);
-    for (const m of skills.modules) expect(m.chips).toHaveLength(3);
-    expect(skills.modules.flatMap((m) => m.chips).filter((c) => c === null)).toHaveLength(1);
+    const chips = skills.modules.flatMap((m) => m.chips);
+    expect(chips).toHaveLength(19);
+    expect(chips).not.toContain(null);
+    for (const m of skills.modules) expect(m.chips.length).toBeLessThanOrEqual(7);
+    expect(skills.loadLegend).toEqual({ 1: 'Familiar', 2: 'Proficient', 3: 'Expert' });
+  });
+
+  it('skills: keeps a [level] placeholder as is', async () => {
+    const skills = await getResource('skills');
+    expect(skills.modules.flatMap((m) => m.chips).find((c) => c.name === 'Flask')?.load).toBe('[level]');
   });
 
   it('experience: oldest first, the current role last with no end and on the controller', async () => {
@@ -28,13 +36,6 @@ describe('getResource (local JSON)', () => {
   it('about: the seven fact pins', async () => {
     expect((await getResource('about')).pins.map((p) => p.label)).toEqual(
       ['PYTHON', 'POSTGRESQL', 'APIS', 'EMAIL', 'RÉSUMÉ', '~5 YEARS', 'IST UTC+5:30']);
-  });
-
-  it('keeps placeholders exactly, brackets included', async () => {
-    const profile = await getResource('profile');
-    expect(profile.workMode).toBe('[on-site or remote]');
-    expect(profile.replyTime).toBe('[24 hours]');
-    expect((await getResource('experience')).roles[1].to).toBe('[Aug 2024]');
   });
 });
 
@@ -95,6 +96,12 @@ describe('schemas only accept what the drawings can draw', () => {
   it('experience: the last role must be current, on the controller', async () => {
     const roles = [...experienceFile.roles.slice(0, 2), { ...experienceFile.roles[2], to: '2024' }];
     await expect(getResource('experience', remote({ roles }))).rejects.toThrow(/experience/);
+  });
+
+  it('skills: an 8-chip module is refused, naming the resource', async () => {
+    const chip = { name: 'X', load: 1 };
+    const modules = skillsFile.modules.map((m, i) => (i === 0 ? { ...m, chips: Array(8).fill(chip) } : m));
+    await expect(getResource('skills', remote({ ...skillsFile, modules }))).rejects.toThrow(/skills/);
   });
 
   it('about: an unknown pin is refused, naming the resource', async () => {

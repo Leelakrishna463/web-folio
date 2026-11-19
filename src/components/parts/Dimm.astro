@@ -8,6 +8,7 @@ import Lines from '../svg/Lines.astro';
 import EdgeConnector from '../svg/EdgeConnector.astro';
 import Socket from '../svg/Socket.astro';
 import type { Skills } from '../../lib/schema';
+import { filled, levelName } from '../../lib/level';
 
 type Module = Skills['modules'][number];
 interface Props { module: Module; index: number; x: number; y: number; w: number; h: number; big: boolean; loadNames: Record<1 | 2 | 3, string>; next?: string }
@@ -19,7 +20,7 @@ const cw = (w - pad * 2 - labW - gap * 2 - (big ? 12 : 0)) / 3, ch = h - (big ? 
 const group = m.group.toUpperCase(), slot = `DIMM_${m.id}`;
 const sites = m.chips.map((c, ci) => ({
   c, key: `c${index}${ci}`, x: x + pad + ci * (cw + gap),
-  label: c ? `${c.name}, ${m.group}: ${loadNames[c.load]}.${c.note ? ` ${c.note}` : ''}` : `Free socket.${next ? ` Next in the pipeline: ${next}.` : ""}`,
+  label: c ? `${c.name}, ${m.group}: ${levelName(c.load, loadNames)}.${c.note ? ` ${c.note}` : ''}` : `Free socket.${next ? ` Next in the pipeline: ${next}.` : ""}`,
 }));
 ---
 <path d={outline} class="paper pcb" />
@@ -27,9 +28,9 @@ const sites = m.chips.map((c, ci) => ({
 <Socket x={x + 4} y={fy + td - (big ? 8 : 4)} w={w + (big ? 14 : 6)} h={big ? 16 : 10} />
 {big && <Socket x={x + w + 10} y={fy + 9} w={8} h={30} />}
 {sites.map((s) => s.c ? (
-  <Chip x={s.x} y={y + 14} w={cw} h={ch} pins="tb" pitch={7} len={3} lit={s.c.load} label={s.c.name.toUpperCase()}
+  <Chip x={s.x} y={y + 14} w={cw} h={ch} pins="tb" pitch={7} len={3} lit={filled(s.c.load) || 1} label={s.c.name.toUpperCase()}
         labelMax={big ? 18 : 13} labelY={y + 14 + ch * 0.42} probe={{ key: s.key, label: s.label }}>
-    {[0, 1, 2].map((i) => <rect x={s.x + cw / 2 - (3 * sz + 6) / 2 + i * (sz + 3)} y={y + 14 + ch * 0.66} width={sz} height={sz} class={i < s.c!.load ? 'ink in' : 'thin in'} />)}
+    {[0, 1, 2].map((i) => <rect x={s.x + cw / 2 - (3 * sz + 6) / 2 + i * (sz + 3)} y={y + 14 + ch * 0.66} width={sz} height={sz} class={i < filled(s.c!.load) ? 'ink in' : 'thin in'} />)}
   </Chip>
 ) : (
   <Probe key={s.key} label={s.label} class="l0">

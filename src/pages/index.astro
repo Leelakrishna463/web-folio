@@ -20,6 +20,7 @@ import { iconFor } from '../lib/icons';
 import { busLanes } from '../lib/geom/bus';
 import { rotate, type Pt } from '../lib/geom/path';
 import type { Detail } from '../lib/detail';
+import { levelName } from '../lib/level';
 
 const [profile, skills, experience, projects] = await Promise.all([
   getResource('profile'), getResource('skills'), getResource('experience'), getResource('projects'),
@@ -54,15 +55,13 @@ const STICK = ['u2a', 'u2b', 'u2c', 'u2d'];
 const open = { act: 'Open the page' };
 const legend = skills.loadLegend as Record<1 | 2 | 3, string>;
 const sticks = skills.modules.map((m, i) => {
-  const names = m.chips.map((c) => c?.name ?? null);
-  const list = names.filter(Boolean).join(', ');
-  const free = names.includes(null);
-  const levels = m.chips.flatMap((c) => (c ? [{ load: c.load, text: `${c.name} · ${legend[c.load].toLowerCase()}` }] : []));
+  const names = m.chips.map((c) => c.name);
+  const levels = m.chips.map((c) => ({ load: c.load, text: `${c.name} · ${levelName(c.load, legend).toLowerCase()}` }));
   return {
-    key: STICK[i], short: m.short, chips: names.map((n) => (n ? up(n) : null)),
-    label: `U2, RAM, ${m.group} module: ${list}${free ? ', and a free socket' : ''}. Opens Skills, page 3.`,
+    key: STICK[i], short: m.short, chips: names.map(up),
+    label: `U2, RAM, ${m.group} module: ${names.join(', ')}. Opens Skills, page 3.`,
     detail: { key: STICK[i], title: m.group, tag: `U2 · DIMM ${m.id}`, meta: `One of ${skills.modules.length} skill modules`,
-      rows: [...levels, ...(free ? [{ text: 'And a free socket for the next skill.' }] : []), open] },
+      rows: [...levels, open] },
   };
 });
 // each part's page on the Overview: a short tour of what its section holds

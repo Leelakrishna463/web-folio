@@ -1,11 +1,12 @@
 // What a probe-able part says, for the details pane, the phone panel and the screen-reader list. Every part reads the
 // same way: tag (where it sits on the board), title (its real name), meta (one line: role · dates, stack, level…),
 // then rows. In text, **marked** runs (numbers, results) are picked out and never split across lines.
+import type { Load } from './level';
 export type Row =
   | { text: string }                     // a paragraph
   | { list: string[] }                   // results, one per line
   | { small: string }                    // a section label (Problem, What I did, Result)
-  | { load: 1 | 2 | 3; text: string }    // a skill level: three squares and its name
+  | { load: Load; text: string }         // a skill level: three squares and its name
   | { act: string };                     // what clicking the part does
 export interface Detail { key: string; title: string; tag?: string; meta?: string; rows: Row[] }
 

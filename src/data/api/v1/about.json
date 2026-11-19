@@ -1,6 +1,6 @@
 {
   "pins": [
-    {"id": "python", "label": "PYTHON", "name": "Python", "type": "I/O", "lines": ["Core language.", "Daily driver, with Django."]},
+    {"id": "python", "label": "PYTHON", "name": "Python", "type": "I/O", "lines": ["Core language.", "Expert; used daily with Django."]},
     {"id": "postgresql", "label": "POSTGRESQL", "name": "PostgreSQL", "type": "I/O", "lines": ["Relational database I work with comfortably.", "Day to day, I work in MongoDB."]},
     {"id": "apis", "label": "APIS", "name": "APIs", "type": "Output", "lines": ["I build the APIs, data models and background jobs behind products."]},
     {"id": "email", "label": "EMAIL", "name": "Email", "type": "I/O", "lines": ["Email first; LinkedIn, GitHub and Codeforces too."], "action": {"text": "Click to open contact", "href": "/contact"}},

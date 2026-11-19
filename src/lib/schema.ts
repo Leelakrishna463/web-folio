@@ -3,7 +3,8 @@
 import { z } from 'astro/zod';
 
 const text = z.string().min(1);
-const load = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+/** a skill's level, or the "[level]" placeholder until Lee fills it in (lib/level.ts) */
+const load = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal('[level]')]);
 
 export const profileSchema = z.object({
   name: text,
@@ -43,16 +44,15 @@ export const aboutSchema = z.object({
 const skillChip = z.object({ name: text, load, note: text.optional() });
 export const skillsSchema = z.object({
   strongest: z.array(text),
-  /** what is being learned now; shown only while a chip socket is free */
+  /** what is being learned now (not drawn: every chip site holds a skill) */
   next: text.optional(),
-  /** more tools, beyond the 12 on the RAM, listed on the Skills page */
-  also: z.array(text).default([]),
   loadLegend: z.object({ '1': text, '2': text, '3': text }),
   modules: z.array(z.object({
     id: z.enum(['A1', 'A2', 'B1', 'B2']),
     group: text,
     short: text,
-    chips: z.array(skillChip.nullable()).length(3),
+    /** one chip per skill, in the order drawn; a stick has seven sites */
+    chips: z.array(skillChip).min(1).max(7),
   })).length(4),
 });
 

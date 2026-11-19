@@ -11,13 +11,13 @@ import Trace from '../components/svg/Trace.astro';
 import Dimm from '../components/parts/Dimm.astro';
 import { getResource } from '../lib/api';
 import type { Detail } from '../lib/detail';
+import { levelName } from '../lib/level';
 
 const [profile, skills] = await Promise.all([getResource('profile'), getResource('skills')]);
 const loadNames = skills.loadLegend as Record<1 | 2 | 3, string>;
-const details: Detail[] = skills.modules.flatMap((m, gi) => m.chips.map((c, ci) => c
-  ? { key: `c${gi}${ci}`, title: c.name, tag: `DIMM ${m.id} · ${m.group}`,
-      rows: [{ load: c.load, text: loadNames[c.load] }, ...(c.note ? [{ text: c.note }] : [])] }
-  : { key: `c${gi}${ci}`, title: 'Free socket', tag: `DIMM ${m.id} · ${m.group}`, rows: [{ text: skills.next ? `Next in the pipeline: ${skills.next}.` : 'Open for the next skill.' }] }));
+const details: Detail[] = skills.modules.flatMap((m, gi) => m.chips.map((c, ci) => (
+  { key: `c${gi}${ci}`, title: c.name, tag: `DIMM ${m.id} · ${m.group}`,
+    rows: [{ load: c.load, text: levelName(c.load, loadNames) }, ...(c.note ? [{ text: c.note }] : [])] })));
 
 // wide: the sticks stacked, each slot's six bus lanes running straight right into the CPU's pins
 const WIDE = { x: 20, w: 700, h: 118, at: (i: number) => 80 + i * 164 };
@@ -38,8 +38,6 @@ const NARROW = { x: 10, w: 300, h: 104, at: (i: number) => 40 + i * 158 };
           <li><span class="sq" aria-hidden="true">{[1, 2, 3].map((i) => <i class={i <= n ? 'f' : undefined} />)}</span>{loadNames[n]}</li>
         ))}
       </ul>
-      {skills.next && <p class="more"><b>Next in the pipeline</b>{skills.next}</p>}
-      {skills.also.length > 0 && <p class="more"><b>Also</b>{skills.also.join(', ')}</p>}
       <p class="hint">Hover, tab or tap a chip to read it.</p>
     </Intro>
     <Figure label={`Four memory modules in their slots, wired to ${profile.name}'s CPU. Each chip is lettered with a skill and its load.`}

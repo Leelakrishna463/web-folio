@@ -4,19 +4,10 @@
     "Django",
     "MongoDB"
   ],
-  "also": [
-    "Kubernetes",
-    "Flask",
-    "Celery",
-    "Nginx",
-    "Ansible",
-    "Git",
-    "pytest"
-  ],
   "loadLegend": {
-    "1": "Working knowledge",
-    "2": "Comfortable",
-    "3": "Daily driver"
+    "1": "Familiar",
+    "2": "Proficient",
+    "3": "Expert"
   },
   "modules": [
     {
@@ -41,7 +32,7 @@
     },
     {
       "id": "A2",
-      "group": "Frameworks",
+      "group": "Skill set",
       "short": "WEB",
       "chips": [
         {
@@ -56,6 +47,18 @@
         {
           "name": "FastAPI",
           "load": 2
+        },
+        {
+          "name": "Flask",
+          "load": "[level]"
+        },
+        {
+          "name": "Celery",
+          "load": "[level]"
+        },
+        {
+          "name": "pytest",
+          "load": "[level]"
         }
       ]
     },
@@ -65,13 +68,13 @@
       "short": "DATA",
       "chips": [
         {
-          "name": "PostgreSQL",
-          "load": 2
-        },
-        {
           "name": "MongoDB",
           "load": 3,
           "note": "120M-record jobs at PrivateCircle."
+        },
+        {
+          "name": "PostgreSQL",
+          "load": 2
         },
         {
           "name": "Redis",
@@ -96,6 +99,22 @@
         {
           "name": "Elasticsearch",
           "load": 2
+        },
+        {
+          "name": "Kubernetes",
+          "load": "[level]"
+        },
+        {
+          "name": "Nginx",
+          "load": "[level]"
+        },
+        {
+          "name": "Ansible",
+          "load": "[level]"
+        },
+        {
+          "name": "Git",
+          "load": "[level]"
         }
       ]
     }
