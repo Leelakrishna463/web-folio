@@ -87,14 +87,34 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide .pr.on')).toHaveCount(0);
   });
 
-  test('the tour opens parts by itself, and hands over when the reader hovers', async ({ page }) => {
+  test('the cycle starts on the intro, then shows the first part', async ({ page }) => {
     await page.goto('/fixture');
-    await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 5000 });
+    await page.waitForTimeout(3000);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+    await expect(page.locator('svg.wide .pr.on')).toHaveCount(0);
+    await expect(page.locator('svg.wide [data-key="alpha"]')).toHaveClass(/\bon\b/, { timeout: 10000 });
+    await expect(page.locator('[data-pane-part]')).toContainText('ALPHA PART');
+  });
+
+  test('hovering the figure holds the cycle', async ({ page }) => {
+    await page.goto('/fixture');
+    await page.locator('svg.wide').hover({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(10000);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+  });
+
+  test('a clicked part stays up after the mouse leaves', async ({ page }) => {
+    await page.goto('/fixture');
+    await page.locator('svg.wide [data-key="alpha"]').click();
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(7000);
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'part');
+    await expect(page.locator('[data-pane-part]')).toContainText('ALPHA PART');
   });
 
   test('screen readers hear a part on focus, not on every hover or tour step', async ({ page }) => {
     await page.goto('/fixture');
-    await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 5000 });
+    await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 10000 });
     await page.locator('svg.wide [data-key="beta"]').hover();
     await expect(page.locator('svg.wide [data-key="beta"]')).toHaveClass(/\bon\b/);
     await expect(page.locator('[data-live]')).toHaveText('');
@@ -172,6 +192,21 @@ test('page transitions leave one panel listener, not one per page', async ({ pag
   }
   await expect.poll(async () => (await page.evaluate(() => (window as unknown as { __probe: unknown[] }).__probe.length))).toBe(4);
   expect(await page.evaluate(() => (window as unknown as { __probe: (AbortSignal | undefined)[] }).__probe.filter((s) => !s || !s.aborted).length)).toBe(1);
+});
+
+test('navigating mid-cycle leaves one cycle, starting on the new intro', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop only');
+  test.setTimeout(45000);
+  await page.goto('/about');
+  await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 10000 });
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: /Skills/ }).click();
+  await expect(page).toHaveURL(/\/skills$/);
+  await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+  await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 10000 });
+  await expect(page.locator('svg.wide .pr.on')).toHaveAttribute('data-key', 'c00');
+  await page.waitForTimeout(3600);
+  await expect(page.locator('svg.wide .pr.on')).toHaveCount(1);
+  await expect(page.locator('svg.wide .pr.on')).toHaveAttribute('data-key', 'c01');
 });
 
 test('no popup card on any page', async ({ page }) => {

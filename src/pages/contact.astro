@@ -1,5 +1,5 @@
 ---
-// Contact: one channel, email. The network card says it four ways: ports (open to roles), controller (the address),
+// Contact: email first, then the profiles (LinkedIn, GitHub…). The network card says it four ways: ports (open to roles), controller (the address),
 // buffers (every message gets a reply), PCIe (the résumé). Port of design/lee-nic.html.
 import Base from '../components/layout/Base.astro';
 import Stage from '../components/layout/Stage.astro';
@@ -15,11 +15,13 @@ import type { Detail } from '../lib/detail';
 
 const profile = await getResource('profile');
 const EMAIL = profile.email;
+const others = profile.links.map((l) => l.name);
+const CHANNELS = others.length ? `Email first; ${others.length > 1 ? `${others.slice(0, -1).join(', ')} and ${others.at(-1)}` : others[0]} too.` : 'One channel: email.';
 const details: Detail[] = [
-  { key: 'ports', title: 'PORTS', tag: 'LINK UP', rows: [{ text: `${profile.status.text}.` }, { text: `${profile.location} · ${profile.workMode}.` }] },
-  { key: 'ctrl', title: 'EMAIL', tag: 'CONTROLLER', rows: [{ text: EMAIL }, { text: 'One address, always listening.' }, { act: 'Click to copy' }] },
-  { key: 'buf', title: 'BUFFERS', tag: 'NOTHING DROPPED', rows: [{ text: `Every message gets a reply, usually within ${profile.replyTime}.` }] },
-  { key: 'pcie', title: 'PCIe', tag: 'READY TO SLOT IN', rows: [{ text: 'Résumé as a PDF.' }, { act: 'Click to download' }] },
+  { key: 'ports', title: 'Open to roles', tag: 'PHY 1–4 · Ports', meta: 'Link up', rows: [{ text: `${profile.status.text}.` }, { text: `${profile.location} · ${profile.workMode}.` }] },
+  { key: 'ctrl', title: 'Email', tag: 'Controller', meta: EMAIL, rows: [{ text: CHANNELS }, { act: 'Click to copy the address' }] },
+  { key: 'buf', title: 'Nothing dropped', tag: 'Buffers', rows: [{ text: `Every message gets a reply, usually within **${profile.replyTime}**.` }] },
+  { key: 'pcie', title: 'Résumé', tag: 'PCIe slot', meta: 'Ready to slot in', rows: [{ text: 'My résumé as a PDF.' }, { act: 'Click to download' }] },
 ];
 // the fingers' lanes drop out of the slot and run on into the CPU, the rightmost turning first so none cross
 const Y1 = 500;
@@ -29,10 +31,10 @@ const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
   return { pts: [[lx, Y1 + 32], [lx, turn], [lx + 10, turn + 10], [840, turn + 10]] as Pt[], y: turn + 10, seed: (q * 7) % 10, inward: q % 2 === 1 };
 });
 ---
-<Base title={`Contact ${profile.name} · ${profile.partNumber} ordering information`} glowAt="58% 46%" current="contact" resumeUrl={profile.resumeUrl}
+<Base title={`Contact ${profile.name} · ordering information`} glowAt="58% 46%" current="contact" resumeUrl={profile.resumeUrl}
       description={`Contact ${profile.name} by email. ${profile.status.text}.`}>
   <Stage>
-    <Intro heading="Let's talk" lede="One channel, one address, always listening.">
+    <Intro heading="Let's talk" lede={CHANNELS}>
       <div class="mail" slot="fixed">
         <a id="addr" href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <button class="btn small" type="button" data-copy-btn={EMAIL}>Copy</button>
@@ -41,6 +43,7 @@ const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
         <li>{profile.status.text}</li>
         <li>{profile.location} · {profile.workMode}</li>
         <li>Replies usually within {profile.replyTime}</li>
+        {profile.links.length > 0 && <li class="links">{profile.links.map((l, i) => <>{i > 0 && ' · '}<a href={l.url} target="_blank" rel="noopener">{l.name}</a></>)}</li>}
       </ul>
       <div class="actions">
         <a class="btn solid" href={`mailto:${EMAIL}`}>Email Lee</a>

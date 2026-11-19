@@ -21,9 +21,9 @@ import type { Detail } from '../lib/detail';
 
 const [profile, data] = await Promise.all([getResource('profile'), getResource('projects')]);
 const list = data.projects;
-const details: Detail[] = list.map((p) => ({
-  key: p.id, title: p.name, tag: p.stack.join(' · ').toUpperCase(),
-  rows: [{ small: 'PROBLEM' }, { text: p.problem }, { small: 'WHAT I DID' }, { text: p.fix }, { small: 'RESULT' }, { text: p.result }],
+const details: Detail[] = list.map((p, i) => ({
+  key: p.id, title: p.name, tag: `VRAM 0${i + 1}`, meta: p.stack.join(' · '),
+  rows: [{ small: 'Problem' }, { text: p.problem }, { small: 'What I did' }, { text: p.fix }, { small: 'Result' }, { text: p.result }],
 }));
 const gpuMark = (s: number) => [['GPU', s * 0.16, 'lt', -2], ['LEE-RENDER', s * 0.052, 'lab'], [`${list.length} PROJECTS SHIPPED`, s * 0.045, 'num']] as [string, number, string, number?][];
 
@@ -46,7 +46,7 @@ const narrowRender = list.flatMap((p, i) => [0, 1].map((l) => {
   return { key: p.id, pts: [[99, sy], [lane, sy], [lane, ey], [54, ey]] as Pt[] };
 }));
 ---
-<Base title={`${profile.name}'s projects · ${profile.partNumber} typical application`} glowAt="56% 50%" current="projects" resumeUrl={profile.resumeUrl}
+<Base title={`${profile.name}'s projects · typical application`} glowAt="56% 50%" current="projects" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s projects, drawn as a graphics card: the GPU renders each project into its own memory chip.`}>
   <Stage>
     <Intro heading="Projects" role={`${countWord(list.length)} projects shipped`}

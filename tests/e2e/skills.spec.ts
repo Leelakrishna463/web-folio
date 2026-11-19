@@ -7,7 +7,7 @@ const chips = skills.modules.flatMap((m) => m.chips);
 test('renders every fact from the API data', async ({ page }) => {
   await page.goto('/skills');
   await expect(page.locator('h1')).toHaveText('Skills');
-  await expect(page.locator('.intro')).toContainText(skills.next);
+  for (const s of skills.also) await expect(page.locator('.intro')).toContainText(s);
   for (const s of skills.strongest) await expect(page.locator('.intro')).toContainText(s);
   for (const l of Object.values(skills.loadLegend)) await expect(page.locator('.intro')).toContainText(l);
   const fig = page.locator('svg[data-figure]:visible');
@@ -42,9 +42,10 @@ test.describe('phone', () => {
   test.skip(({ isMobile }) => !isMobile, 'phone only');
 
   test('tapping the free socket fills the panel with what is next', async ({ page }) => {
+    test.skip(!chips.some((c) => c == null), 'every socket on the RAM is filled');
     await page.goto('/skills');
     await page.locator('svg.narrow .pr.l0').tap();
     await expect(page.locator('[data-panel]')).toContainText(/free socket/i);
-    await expect(page.locator('[data-panel]')).toContainText(skills.next);
+    if ('next' in skills && typeof skills.next === 'string') await expect(page.locator('[data-panel]')).toContainText(skills.next);
   });
 });

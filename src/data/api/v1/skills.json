@@ -1,23 +1,103 @@
 {
-  "strongest": ["Python", "Django", "PostgreSQL"],
-  "next": "[What I'm learning now]",
-  "loadLegend": { "3": "Daily driver", "2": "Comfortable", "1": "Working knowledge" },
+  "strongest": [
+    "Python",
+    "Django",
+    "MongoDB"
+  ],
+  "also": [
+    "Kubernetes",
+    "Flask",
+    "Celery",
+    "Nginx",
+    "Ansible",
+    "Git",
+    "pytest"
+  ],
+  "loadLegend": {
+    "1": "Working knowledge",
+    "2": "Comfortable",
+    "3": "Daily driver"
+  },
   "modules": [
-    { "id": "A1", "group": "Languages", "short": "LANG", "chips": [
-      { "name": "Python", "load": 3, "note": "Core language." },
-      { "name": "SQL", "load": 3 },
-      { "name": "C++", "load": 2 } ] },
-    { "id": "A2", "group": "Frameworks", "short": "FRMWK", "chips": [
-      { "name": "Django", "load": 3, "note": "Main web framework." },
-      { "name": "DRF", "load": 3 },
-      { "name": "Celery", "load": 2 } ] },
-    { "id": "B1", "group": "Data", "short": "DATA", "chips": [
-      { "name": "PostgreSQL", "load": 3, "note": "Main database." },
-      { "name": "Redis", "load": 2, "note": "Part of the core stack." },
-      null ] },
-    { "id": "B2", "group": "Infra", "short": "INFRA", "chips": [
-      { "name": "[AWS]", "load": 2 },
-      { "name": "[Docker]", "load": 2 },
-      { "name": "[Nginx]", "load": 2 } ] }
+    {
+      "id": "A1",
+      "group": "Languages",
+      "short": "LANG",
+      "chips": [
+        {
+          "name": "Python",
+          "load": 3,
+          "note": "Core language."
+        },
+        {
+          "name": "C++",
+          "load": 1
+        },
+        {
+          "name": "JavaScript",
+          "load": 1
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "group": "Frameworks",
+      "short": "WEB",
+      "chips": [
+        {
+          "name": "Django",
+          "load": 3,
+          "note": "Main web framework."
+        },
+        {
+          "name": "DRF",
+          "load": 3
+        },
+        {
+          "name": "FastAPI",
+          "load": 2
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "group": "Data",
+      "short": "DATA",
+      "chips": [
+        {
+          "name": "PostgreSQL",
+          "load": 2
+        },
+        {
+          "name": "MongoDB",
+          "load": 3,
+          "note": "120M-record jobs at PrivateCircle."
+        },
+        {
+          "name": "Redis",
+          "load": 2
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "group": "Infra",
+      "short": "INFRA",
+      "chips": [
+        {
+          "name": "Docker",
+          "load": 2
+        },
+        {
+          "name": "Kafka",
+          "load": 2,
+          "note": "Order events at Decathlon."
+        },
+        {
+          "name": "Elasticsearch",
+          "load": 2
+        }
+      ]
+    }
   ]
 }

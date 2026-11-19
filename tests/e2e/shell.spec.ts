@@ -27,18 +27,21 @@ for (const [path, name] of ROUTES) {
 test.describe('details pane: desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop only');
 
-  test('the pane sits in the same place on every page, and every heading fits on one line', async ({ page }) => {
+  test('the pane sits in the same place on every page with a standard heading (the Overview and Contact grow theirs), and every heading fits', async ({ page }) => {
     for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(size);
       let first: { x: number; y: number; width: number } | null = null;
       for (const [path] of ROUTES) {
         await page.goto(path);
         const b = (await page.locator('[data-pane]').boundingBox())!;
-        first ??= b;
-        expect([b.x, b.y, b.width], `${path} at ${size.width}`).toEqual([first.x, first.y, first.width]);
+        if (path !== '/' && path !== '/contact') {
+          first ??= b;
+          expect([b.x, b.y, b.width], `${path} at ${size.width}`).toEqual([first.x, first.y, first.width]);
+        }
         const h1 = page.locator('h1');
         const lh = await h1.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight));
-        expect((await h1.boundingBox())!.height, `${path} h1 on one line`).toBeLessThan(lh * 1.5);
+        const lines = path === '/' ? 2 : 1;
+        expect((await h1.boundingBox())!.height, `${path} h1 on ${lines} line(s)`).toBeLessThan(lh * (lines + 0.5));
       }
     }
   });

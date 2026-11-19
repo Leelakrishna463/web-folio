@@ -46,7 +46,7 @@ const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = 712, NC = { x: 50, y: 72, w: 230, h: 
   <Net points={[[C.x + C.s + 7, 225], [BX - 5, 225]]} keys="buf" square />
   <Net points={[[C.x + C.s + 7, 325], [BX - 5, 325]]} keys="buf" square />
   <Net points={[[C.x + C.s / 2, C.y + C.s + 7], [C.x + C.s / 2, Y1 - 16]]} keys="pcie ctrl" square />
-  <Probe key="ports" label={labels.ports} lead={{ from: [X0 + 56, Y0 + 13], dir: 'u', len: 24 }}>
+  <Probe key="ports" label={labels.ports}>
     <rect x={X0 - 26} y={Y0 - 12} width="26" height={Y1 - Y0 + 24} class="paper" />
     <text x={X0 - 13} y={(Y0 + Y1) / 2} font-size={fit(LINK, Y1 - Y0, 11, 0.6)} text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X0 - 13} ${(Y0 + Y1) / 2})`}>{LINK}</text>
     {jacks.map(({ k, jy }) => { const j = RJ(X0 + 4, jy, 104, 66); return <>
@@ -58,19 +58,19 @@ const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = 712, NC = { x: 50, y: 72, w: 230, h: 
       <Chip x={X0 + 150} y={jy + 13} w={74} h={40} pins="tb" pitch={8} len={4} label={`PHY ${k + 1}`} labelMax={11} labelClass="lab in" />
     </>; })}
   </Probe>
-  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} lead={{ from: [C.x + C.s / 2, C.y - 7], dir: 'u', len: 24 }} class="l3">
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} class="l3">
     <Chip x={C.x} y={C.y} w={C.s} h={C.s} pins="tblr" pitch={10} len={6}>
       <rect x={C.x + 22} y={C.y + 22} width={C.s - 44} height={C.s - 44} class="thin in" />
       <Lines x={C.x + C.s / 2} y={C.y + C.s / 2 - 36} rows={ctrlRows(true)} lh={1.4} />
     </Chip>
   </Probe>
-  <Probe key="buf" label={labels.buf} lead={{ from: [BX + BW + 6, 185], dir: 'u', len: 24 }}>
+  <Probe key="buf" label={labels.buf}>
     {BUF.map((w, b) => { const bx = BX + (b % 2) * (BW + 12), by = 192 + Math.floor(b / 2) * (BH + 34);
       return <Chip x={bx} y={by} w={BW} h={BH} pins="tb" pitch={8} len={4}>
         <Lines x={bx + BW / 2} y={by + BH / 2 - 8} rows={[[w[0], fit(w[0], BW - 2, 10, 0.6), 'lt'], [w[1], 10, b === 3 ? 'num' : 'lt']]} lh={1.45} />
       </Chip>; })}
   </Probe>
-  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} lead={{ from: [500, Y1 + 33], dir: 'd', len: 24 }}>
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl}>
     <EdgeConnector x={416} y={Y1} len={168} d={24} side="b" key={39} pitch={8} snug />
     <Socket x={408} y={Y1 + 15} w={184} h={17} />
     <text x="600" y={Y1 - 24} font-size="12" class="lt">READY TO SLOT IN</text>
@@ -85,22 +85,22 @@ const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = 712, NC = { x: 50, y: 72, w: 230, h: 
       <Net points={[[px + 32, 552], [px + 32, 578]]} keys="ports" square />
       <Net points={[[px + 32, 508], [px + 32, hy], [lane, hy], [lane, ey], [NC.x - 5, ey]] as Pt[]} keys="ports" r={3} />
     </>; })}
-  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} lead={{ from: [NX1 - 16, NY0 + 100], dir: 'l', len: 16 }}>
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl}>
     <EdgeConnector x={NX1} y={NY0 + 26} len={148} d={16} side="r" key={69} pitch={7} snug />
     <Socket x={NX1 + 10} y={NY0 + 18} w={14} h={164} />
   </Probe>
-  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} lead={{ from: [NC.x + NC.w / 2, NC.y + NC.h + 7], dir: 'd', len: 16 }} class="l3">
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} class="l3">
     <Chip x={NC.x} y={NC.y} w={NC.w} h={NC.h} pins="tblr" pitch={10} len={5}>
       <Lines x={NC.x + NC.w / 2} y={NC.y + NC.h / 2 - 34} rows={ctrlRows(false)} lh={1.4} />
     </Chip>
   </Probe>
-  <Probe key="buf" label={labels.buf} lead={{ from: [172, 293], dir: 'u', len: 16 }}>
+  <Probe key="buf" label={labels.buf}>
     {BUF.map((w, b) => { const bx = 50 + (b % 2) * 124, by = 300 + Math.floor(b / 2) * 84;
       return <Chip x={bx} y={by} w={116} h={58} pins="tb" pitch={8} len={4}>
         <Lines x={bx + 58} y={by + 21} rows={[[w[0], fit(w[0], 110, 10.5, 0.6), 'lt'], [w[1], 10.5, b === 3 ? 'num' : 'lt']]} lh={1.45} />
       </Chip>; })}
   </Probe>
-  <Probe key="ports" label={labels.ports} lead={{ from: [172, 491], dir: 'u', len: 16 }}>
+  <Probe key="ports" label={labels.ports}>
     {[0, 1, 2, 3].map((k) => { const px = 38 + k * 70, j = RJ(px, 582, 64, 104); return <>
       <Chip x={px + 6} y={512} w={52} h={36} pins="lr" pitch={8} len={3} label={`PHY ${k + 1}`} labelMax={10} labelClass="lab in" />
       <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />

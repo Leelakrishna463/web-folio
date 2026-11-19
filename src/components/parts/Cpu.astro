@@ -26,12 +26,12 @@ const markH = marking.reduce((a, r) => a + r[1] * 1.3 + (r[3] ?? 0), 0);
 
 interface PinSpec { side: Side; i: number; x: number; y: number }
 let pinsOut: PinSpec[] = [], geom: { pkg: [number, number, number, number]; cavity: [number, number, number, number]; die: [number, number, number, number]; dot: Pt; dotR: number; notch?: string };
-let len: number, depth: number, ext: number, extTB: number, size: number, sizeTB: number;
+let len: number, depth: number, size: number, sizeTB: number;
 let route: ((side: Side, i: number, e: Pt) => { to: Pt[]; via?: boolean } | undefined) = () => undefined;
 
 if (mode === 'wide') {
   const x0 = 300, y0 = 178, S = 380, n = 12, inset = 62, pitch = (S - inset * 2) / (n - 1);
-  len = 18; depth = 44; ext = 28; extTB = 14; size = 15; sizeTB = 14;
+  len = 18; depth = 44; size = 15; sizeTB = 14;
   geom = { pkg: [x0, y0, S, S], cavity: [x0 + 34, y0 + 34, S - 68, S - 68], die: [376, y0 + 76, 228, 228], dot: [x0 + 16, y0 + 16], dotR: 5 };
   for (let i = 0; i < n; i++) pinsOut.push({ side: 'l', i, x: x0, y: y0 + inset + i * pitch });
   for (let i = 0; i < n; i++) pinsOut.push({ side: 'b', i, x: x0 + inset + i * pitch, y: y0 + S });
@@ -49,7 +49,7 @@ if (mode === 'wide') {
   };
 } else {
   const bx = 95, by = 16, bw = 170, bh = 560, np = 12, p2 = (bh - 60) / (np - 1);
-  len = 12; depth = 27; ext = 6; extTB = 6; size = 12.5; sizeTB = 12.5;
+  len = 12; depth = 27; size = 12.5; sizeTB = 12.5;
   geom = { pkg: [bx, by, bw, bh], cavity: [bx + 24, by + 24, bw - 48, bh - 48], die: [130, by + 34, 100, bh - 68], dot: [bx + 12, by + 12], dotR: 3.5,
     notch: `M${bx + bw / 2 - 12} ${by}a12 12 0 0 0 24 0` };
   for (let i = 0; i < np; i++) pinsOut.push({ side: 'l', i, x: bx, y: by + 30 + i * p2 });
@@ -67,7 +67,7 @@ const [dx, dy, dw, dh] = geom.die;
   const e: Pt = [pp.x + ox * len, pp.y + oy * len];
   return p
     ? <CpuPin side={pp.side} x={pp.x} y={pp.y} len={len} depth={depth} num={num}
-              fact={{ key: p.id, name: p.label, label: label(p, num), href: p.action?.href, size: tb ? sizeTB : size, run: mode === 'wide' ? runs[p.id] : undefined, ext: tb ? extTB : ext }} />
+              fact={{ key: p.id, name: p.label, label: label(p, num), href: p.action?.href, size: tb ? sizeTB : size, run: mode === 'wide' ? runs[p.id] : undefined }} />
     : (() => { const r = route(pp.side, pp.i, e);
         return <CpuPin side={pp.side} x={pp.x} y={pp.y} len={len} depth={depth} num={num}
                        trace={r && { ...r, seed: (pp.i * 7 + 'ltrb'.indexOf(pp.side) * 3) % 10, inward: pp.i % 2 === 1 }} />; })();

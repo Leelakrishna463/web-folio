@@ -51,5 +51,10 @@ export function initProbe(svg: SVGSVGElement): Probe {
       if (step) { e.preventDefault(); parts[(i + step + parts.length) % parts.length].focus(); }
     });
   });
+  // a part's own links drawn beside it (the graphics card's repo icons) keep that part lit while pointed at
+  svg.querySelectorAll<SVGAElement>('a[data-of]').forEach((a) => {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(a.dataset.of!, 'hover'); });
+    a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned, 'hover'); });
+  });
   return { show, svg, get pinned() { return pinned; } };
 }

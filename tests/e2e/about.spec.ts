@@ -29,7 +29,7 @@ test.describe('desktop', () => {
 
   test('the tour opens the first fact pin by itself', async ({ page }) => {
     await page.goto('/about');
-    await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 5000 });
+    await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 10000 });
   });
 
   test('every part shows in the pane, which never moves', async ({ page }) => {

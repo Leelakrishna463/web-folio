@@ -116,14 +116,15 @@ describe('lettering fits its part', () => {
     }
   });
 
-  it('NicCard: the placeholder email keeps its design size', async () => {
-    const html = await c.renderToString(NicCard, { props: { mode: 'wide', profile: profileFile } });
-    expect(sizeOf(html, profileFile.email)).toBe(20);
+  it('NicCard: a short email keeps its design size', async () => {
+    const email = 'lee@lee.sh';
+    const html = await c.renderToString(NicCard, { props: { mode: 'wide', profile: { ...profileFile, email } } });
+    expect(sizeOf(html, email)).toBe(20);
   });
 
   const role = { id: 'r9', kind: 'NAND' as const, company: LONG, title: LONG, from: '2019', to: '2021', impact: 'word '.repeat(120).trim() };
   it('RoleChip: long company and title fit, and the impact stops inside the chip', async () => {
-    const html = await c.renderToString(RoleChip, { props: { role, lit: 1, x: 0, y: 0, w: 210, h: 186, lead: { side: 't', len: 24 }, chars: 27 } });
+    const html = await c.renderToString(RoleChip, { props: { role, lit: 1, x: 0, y: 0, w: 210, h: 186, chars: 27 } });
     // the company is bold caps (.lt, ~0.6em a character), the title the narrower .lab (~0.5em)
     const [company, title] = texts(html).filter((x) => x.text === LONG);
     expect(company.size * 0.6 * LONG.length).toBeLessThanOrEqual(210 - 32);

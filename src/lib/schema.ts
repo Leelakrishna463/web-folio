@@ -7,7 +7,7 @@ const load = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 
 export const profileSchema = z.object({
   name: text,
-  partNumber: text,
+  fullName: text,
   role: text,
   headline: text,
   summary: text,
@@ -19,6 +19,8 @@ export const profileSchema = z.object({
   status: z.object({ active: z.boolean(), text }),
   coreStack: z.array(text).min(1),
   email: text,
+  /** profiles beside the email, one chip each on the NIC; url is plain text so a [bracketed] placeholder builds */
+  links: z.array(z.object({ name: text, url: text })).max(3),
   resumeUrl: text,
   replyTime: text,
 });
@@ -30,6 +32,8 @@ export const aboutSchema = z.object({
   pins: z.array(z.object({
     id: z.enum(ABOUT_PINS),
     label: text,
+    /** the pin's name in its own case for the details ("Résumé", "APIs"); label is the lettering on the chip */
+    name: text.optional(),
     type: z.enum(['I/O', 'Output', 'Clock']),
     lines: z.array(text).min(1),
     action: z.object({ text, href: text }).optional(),
@@ -39,7 +43,10 @@ export const aboutSchema = z.object({
 const skillChip = z.object({ name: text, load, note: text.optional() });
 export const skillsSchema = z.object({
   strongest: z.array(text),
-  next: text,
+  /** what is being learned now; shown only while a chip socket is free */
+  next: text.optional(),
+  /** more tools, beyond the 12 on the RAM, listed on the Skills page */
+  also: z.array(text).default([]),
   loadLegend: z.object({ '1': text, '2': text, '3': text }),
   modules: z.array(z.object({
     id: z.enum(['A1', 'A2', 'B1', 'B2']),
@@ -57,7 +64,10 @@ export const experienceSchema = z.object({
     title: text,
     from: text,
     to: text.nullable(),
+    /** the headline result, on the drive's chip */
     impact: text,
+    /** every result, for the details; numbers marked **like this** are picked out */
+    highlights: z.array(text).default([]),
   })).length(3).refine(
     (roles) => roles.every((r, i) => (i === roles.length - 1) === (r.to === null && r.kind === 'CTRL')),
     'the drive draws three roles, oldest first: two finished (kind NAND) and the current one last (to: null, kind CTRL)',
@@ -72,6 +82,8 @@ export const projectsSchema = z.object({
     problem: text,
     fix: text,
     result: text,
+    /** the project's code on GitHub; plain text so a [bracketed] placeholder builds (no link is drawn for it) */
+    repo: text.optional(),
   })).length(3),
 });
 

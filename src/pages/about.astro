@@ -28,8 +28,8 @@ const details: Detail[] = pins
   .map((p) => ({ p, num: numOf(WIDE[p.id], ['l', 'b', 'r', 't']) }))
   .sort((a, b) => a.num - b.num)
   .map(({ p, num }) => ({
-    key: p.id, title: p.label, tag: `PIN ${num}`,
-    rows: [{ small: p.type.toUpperCase() }, ...p.lines.map((text) => ({ text })), ...(p.action ? [{ act: p.action.text }] : [])],
+    key: p.id, title: p.name ?? p.label, tag: `Pin ${num}`,
+    rows: [...p.lines.map((text) => ({ text })), ...(p.action ? [{ act: p.action.text }] : [])],
   }));
 const stack = profile.coreStack.slice(0, 3).map((s) => s.toUpperCase());
 ---
@@ -56,13 +56,13 @@ const stack = profile.coreStack.slice(0, 3).map((s) => s.toUpperCase());
         <Ghost kind="gpu" x={870} y={190} w={280} h={330} />
         <Ghost kind="nic" x={870} y={600} w={240} h={120} />
         <Cpu mode="wide" pins={pins} at={WIDE} runs={RUN}
-             marking={[['LEE', 66, 'lt', -22], [profile.role.toUpperCase(), 14, 'lab', 6], [stack.join(' · '), 13, 'lab', 16], [`${profile.city.toUpperCase()} · OPEN TO ROLES`, 13, 'lt', 16], [`${profile.partNumber} · e3`, 11, 'num']]} />
+             marking={[['LEE', 66, 'lt', -22], [profile.role.toUpperCase(), 14, 'lab', 6], [stack.join(' · '), 13, 'lab', 16], [`${profile.city.toUpperCase()} · OPEN TO ROLES`, 13, 'lt']]} />
       </Fragment>
       <Fragment slot="narrow">
         <Cpu mode="narrow" pins={pins} at={NARROW}
              marking={[['LEE', 40, 'lt', -12], ...profile.role.toUpperCase().split(' ').map((w, i, a) => [w, 12.5, 'lab', i === a.length - 1 ? 10 : 0] as [string, number, string, number]),
                        ...stack.map((s, i) => [s, 12, 'lab', i === stack.length - 1 ? 10 : 0] as [string, number, string, number]),
-                       [profile.city.toUpperCase(), 12, 'lab'], ['OPEN TO ROLES', 12, 'lt', 10], [`${profile.partNumber} e3`, 11, 'num']]} />
+                       [profile.city.toUpperCase(), 12, 'lab'], ['OPEN TO ROLES', 12, 'lt']]} />
       </Fragment>
       <Details items={details} label="Pins" />
     </Figure>

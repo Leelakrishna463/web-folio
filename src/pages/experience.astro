@@ -22,9 +22,10 @@ const roles = experience.roles;
 const years = (r: (typeof roles)[number]) => `${r.from} – ${r.to ?? 'NOW'}`;
 // the current role glows brightest, the one before it softer, older ones stay dim
 const litOf = (i: number) => (i === roles.length - 1 ? 3 : i === roles.length - 2 ? 2 : 1) as 1 | 2 | 3;
-const details: Detail[] = roles.map((r) => ({
-  key: r.id, title: r.company, tag: r.to ? years(r) : 'CURRENT',
-  rows: [{ small: `${r.kind} · ${years(r)}` }, { text: `${r.title}.` }, { small: 'RESULT' }, { text: r.impact }],
+const details: Detail[] = roles.map((r, i) => ({
+  key: r.id, title: r.company, tag: r.kind === 'CTRL' ? 'U3 · Controller · current role' : `U3 · NAND ${i + 1}`,
+  meta: `${r.title} · ${r.from} – ${r.to ?? 'now'}`,
+  rows: r.highlights.length ? [{ list: r.highlights }] : [{ text: r.impact }],
 }));
 
 // ---- wide: the drive lies flat, screw on the left, connector facing the CPU on the right ----
@@ -39,7 +40,7 @@ const NX0 = 30, NX1 = 330, NY0 = 60, NY1 = 730, NR = 12, NMX = (NX0 + NX1) / 2, 
 const narrowDrive = `M${NX0} ${NY0}H${NX1}V${NY1}H${NMX + NR}A${NR} ${NR} 0 0 0 ${NMX - NR} ${NY1}H${NX0}Z`;
 const newestFirst = roles.map((r, i) => ({ r, i })).reverse();
 ---
-<Base title={`${profile.name}'s experience · ${profile.partNumber} timing characteristics`} glowAt="58% 46%" current="experience" resumeUrl={profile.resumeUrl}
+<Base title={`${profile.name}'s experience · timing characteristics`} glowAt="58% 46%" current="experience" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s experience, drawn as an M.2 drive: every chip is a role, oldest by the screw, current by the connector.`}>
   <Stage>
     <Intro heading="Experience" role={`${countWord(roles.length)} roles, ${roles[0].from} to now`}
@@ -67,7 +68,7 @@ const newestFirst = roles.map((r, i) => ({ r, i })).reverse();
         <Net points={[[161, Y0 + 30], [161, Y0 + 16], [624, Y0 + 16], [624, Y0 + 30]]} keys={roles[0].id} r={5} />
         <Net points={[[290 + 210 + 4, Y0 + 127], [524 - 4, Y0 + 127]]} keys={roles[1].id} />
         <Net points={[[524 + 200 + 4, MY + 20], [X1 - 14, MY + 20]]} keys={roles.map((r) => r.id).join(' ')} />
-        {roles.map((r, i) => <RoleChip role={r} lit={litOf(i)} x={CS[i][0]} y={Y0 + 34} w={CS[i][1]} h={186} lead={{ side: 't', len: 24 }} chars={Math.floor((CS[i][1] - 32) / 6.4)} />)}
+        {roles.map((r, i) => <RoleChip role={r} lit={litOf(i)} x={CS[i][0]} y={Y0 + 34} w={CS[i][1]} h={186} chars={Math.floor((CS[i][1] - 32) / 6.4)} />)}
         <!-- the timing diagram, aligned to the chips: one data-valid segment per role, then the year ruler -->
         <text x="0" y={HY + 4} font-size="11" class="num">ROLE</text>
         <text x="0" y={TY + 4} font-size="11" class="num">YEAR</text>
@@ -90,7 +91,7 @@ const newestFirst = roles.map((r, i) => ({ r, i })).reverse();
         <Socket x={NX0 + 4} y={NY0 - 22} w={NX1 - NX0 - 8} h={13} />
         <Screw x={NMX} y={NY1} />
         {newestFirst.map(({ r, i }, k) => (
-          <RoleChip role={r} lit={litOf(i)} x={NX0 + 16} y={NY0 + 26 + k * (CH + CG)} w={NX1 - NX0 - 32} h={CH} lead={{ side: k === 0 ? 'b' : 't', len: 16 }} chars={36} />
+          <RoleChip role={r} lit={litOf(i)} x={NX0 + 16} y={NY0 + 26 + k * (CH + CG)} w={NX1 - NX0 - 32} h={CH} chars={36} />
         ))}
         <Net points={[[NMX + 60, NY0 + 26 + 2 * (CH + CG) - 6], [NMX + 60, NY0 + 26 + CH + CG + CH + 6]]} keys={roles[0].id} square />
         <Net points={[[NMX + 60, NY0 + 26 + CH + CG - 6], [NMX + 60, NY0 + 26 + CH + 6]]} keys={`${roles[0].id} ${roles[1].id}`} square />

@@ -1,8 +1,10 @@
 ---
-// The running header: part number, the six sections, and the résumé
+// The running header: Lee's name, the six sections, and the résumé
+import { getResource } from '../../lib/api';
 export type Section = 'overview' | 'about' | 'skills' | 'experience' | 'projects' | 'contact';
 interface Props { current: Section; resumeUrl: string }
 const { current, resumeUrl } = Astro.props;
+const { name } = await getResource('profile');
 const LINKS: [Section, string, string][] = [
   ['overview', '/', 'Overview'],
   ['about', '/about', 'About'],
@@ -14,7 +16,7 @@ const LINKS: [Section, string, string][] = [
 ---
 <div class="band"></div>
 <header class="run">
-  <a class="part" href="/">LEE-5Y<small>Senior Backend Engineer</small></a>
+  <a class="part" href="/">{name}<small>Senior Backend Engineer</small></a>
   <nav aria-label="Sections"><ul class="toc">
     {LINKS.map(([key, href, name], i) => (
       <li><a href={href} aria-current={key === current ? 'page' : undefined}><b>{i + 1}</b>{name}</a></li>

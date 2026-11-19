@@ -6,12 +6,13 @@ import projects from '../../src/data/api/v1/projects.json' with { type: 'json' }
 
 test('renders every fact from the API data', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText(profile.partNumber);
+  await expect(page.locator('h1')).toHaveText(profile.fullName);
   for (const s of [profile.headline, profile.summary, profile.status.text, profile.years, profile.city, profile.workMode]) {
     await expect(page.locator('body')).toContainText(s);
   }
   const board = page.locator('svg[data-figure]:visible');
-  for (const m of skills.modules) for (const c of m.chips) if (c) await expect(board).toContainText(c.name.toUpperCase());
+  // skills are drawn as icons where they have one, so every name is checked in its stick's label (what screen readers hear)
+  for (const m of skills.modules) for (const c of m.chips) if (c) await expect(board.locator(`[data-key^="u2"][aria-label*="${c.name}"]`)).not.toHaveCount(0);
   for (const p of projects.projects) await expect(board).toContainText(p.name.toUpperCase());
   for (const name of ['Projects', 'Contact', 'Skills', 'Experience', 'About me']) await expect(board).toContainText(name);
 });
@@ -25,10 +26,10 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide [data-key="u1"]')).toHaveClass(/\blit\b/);
   });
 
-  test('no tour: nothing opens by itself', async ({ page }) => {
+  test('the cycle runs: intro first, then the CPU', async ({ page }) => {
     await page.goto('/');
-    await page.waitForTimeout(4000);
-    await expect(page.locator('svg.wide .pr.on')).toHaveCount(0);
+    await expect(page.locator('svg.wide [data-key="u1"]')).toHaveClass(/\bon\b/, { timeout: 10000 });
+    await expect(page.locator('[data-pane-part]')).toContainText('About me');
   });
 
   test('hovering one RAM stick lights only that stick and its own lanes', async ({ page }) => {

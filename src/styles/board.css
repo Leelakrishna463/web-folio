@@ -25,6 +25,12 @@ svg .gold { fill: none; stroke: var(--ink); stroke-width: 1; }
 svg .pkg, svg .pcb { filter: drop-shadow(0 0 3px color-mix(in oklab, var(--neon) 45%, transparent)); }
 svg .fill { fill: transparent; }
 svg .via { fill: var(--ground); stroke: var(--ink-2); stroke-width: 1.4; }
+svg .hole { fill: var(--ground); stroke: var(--ink); stroke-width: 1.2; }
+svg .ico { fill: var(--ink); }   /* a brand icon (Icon.astro) */
+svg .ico-djangorest { stroke: var(--ink); stroke-width: 2.5; }   /* DRF's wordmark is hairline outlines: thicken them */
+svg .repo { cursor: pointer; outline: none; }   /* a project's GitHub link on the Overview's graphics card */
+svg .repo:hover .ico, svg .repo:focus-visible .ico { fill: var(--hot); filter: var(--glow); }
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }   /* an opening cut into a part, e.g. a jack's mouth */
 
 /* ---- lettering ---- */
 svg .lt { font-weight: 700; font-stretch: 82%; letter-spacing: .02em; }
@@ -73,8 +79,8 @@ svg .net.over { stroke: none; }   /* a bus net drawn over copper: invisible unti
 svg .net.live { stroke: var(--carrier); stroke-width: 1.8; }
 svg .bits { fill: none; stroke: var(--neon); stroke-width: 3; stroke-linecap: butt; opacity: 0; pointer-events: none;
   transition: opacity .2s var(--ease-out); }
-svg .bits.live { opacity: 1; animation: bits var(--bitdur, 5s) linear infinite;
-  filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 5px color-mix(in oklab, var(--neon) 60%, transparent)); }
+/* no filter on moving bits: a drop-shadow re-rendered every frame on 32 lanes dropped CPU hover to ~20 fps */
+svg .bits.live { opacity: 1; animation: bits var(--bitdur, 5s) linear infinite; }
 svg .bits.lane.live { animation-direction: reverse; }   /* a bus transmits into the CPU */
 @keyframes bits { to { stroke-dashoffset: var(--bitlen, -216px); } }
 

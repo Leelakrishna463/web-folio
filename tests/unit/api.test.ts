@@ -32,9 +32,9 @@ describe('getResource (local JSON)', () => {
 
   it('keeps placeholders exactly, brackets included', async () => {
     const profile = await getResource('profile');
-    expect(profile.email).toBe('[you@example.com]');
+    expect(profile.workMode).toBe('[on-site or remote]');
     expect(profile.replyTime).toBe('[24 hours]');
-    expect((await getResource('experience')).roles[0].company).toBe('[Company]');
+    expect((await getResource('experience')).roles[1].to).toBe('[Aug 2024]');
   });
 });
 

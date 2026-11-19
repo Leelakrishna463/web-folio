@@ -1,46 +1,55 @@
 /* the two places a part's details appear: the details pane in the intro column (laptops) and a panel docked to the
    bottom of the screen (phones and touch). Both are filled from the same <template data-detail>. */
 
-/* ---- shared detail markup ---- */
-.dt-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 12px;
-  background: var(--ink); color: var(--ground); font: 700 15px/1.2 var(--font); font-stretch: 82%; letter-spacing: .02em; }
-.dt-hd span { font: 600 11.5px/1 var(--font); font-stretch: 75%; letter-spacing: .03em; }
-.dt-bd { padding: 8px 12px 10px; }
-.dt-bd p { margin: 0; font: 500 15px/1.35 var(--font); font-stretch: 90%; color: var(--ink); text-wrap: pretty; }
-.dt-bd .dt-small { margin-top: 4px; font: 500 11.5px/1.3 var(--font); font-stretch: 75%; letter-spacing: .03em; color: var(--ink-2); }
+/* ---- shared detail markup: every part reads the same way ---- */
+/* tag (where it sits on the board) as a silkscreen line, then the part's real name, then one meta line; a rule under */
+.dt-hd { display: flex; flex-direction: column; padding: 0 0 14px; border-bottom: 1px solid var(--rule); }
+.dt-tag { font: 700 11.5px/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.dt-hd b { margin-top: 8px; font: 800 24px/1.05 var(--font); letter-spacing: -.01em; color: var(--hot); text-wrap: balance; }
+.dt-meta { margin-top: 6px; font: 600 14px/1.4 var(--font); color: var(--ink); }
+.dt-bd { padding: 14px 0 0; display: grid; gap: 10px; }
+.dt-bd p { margin: 0; font: 400 15px/1.5 var(--font); color: color-mix(in oklab, var(--neon) 22%, #f1f1f1); text-wrap: pretty; }
+.dt-bd strong { font-weight: 700; color: var(--hot); white-space: nowrap; }   /* a number or result, never split */
+/* results: one per line, each behind a small amber square like a pad on the board */
+.dt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.dt-list li { position: relative; padding-left: 18px; font: 400 14.5px/1.45 var(--font); color: color-mix(in oklab, var(--neon) 22%, #f1f1f1); text-wrap: pretty; }
+.dt-list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 7px; height: 7px; background: var(--ink); }
+/* a section label (Problem, Result…) reads like the tag; it sits closer to the text it names */
+.dt-bd .dt-small { margin: 6px 0 -6px; font: 700 11.5px/1.2 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 .dt-bd .dt-small:first-child { margin-top: 0; }
-.dt-bd .dt-act { margin-top: 6px; font: 600 12px/1.3 var(--font); font-stretch: 75%; letter-spacing: .03em; color: var(--red); text-transform: uppercase; }
-.dt-load { display: flex; align-items: center; gap: 10px; }
-.sq { display: inline-flex; gap: 3px; }
+.dt-bd .dt-act { margin-top: 6px; font: 700 13px/1.3 var(--font); letter-spacing: .02em; color: var(--ink); }
+.dt-bd .dt-load { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.sq { display: inline-flex; gap: 3px; flex: none; }
 .sq i { width: 9px; height: 9px; border: 1.5px solid var(--ink); }
 .sq i.f { background: var(--ink); }
-
-/* ---- a probed part's lead shooting out ---- */
-svg .ext { fill: none; stroke: var(--red); stroke-width: 2; transition: stroke-dashoffset .22s cubic-bezier(.4, 0, .2, 1); }
-svg .pr.on .ext { stroke-dashoffset: 0; }
 
 /* ---- details pane: the intro column on laptops. The heading block stays put; below it the intro and the part's
    details share one fixed frame and crossfade in place. Elsewhere the intro reads in full and the part page is unused. */
 .pg-part, .dots { display: none; }
 @media (min-width: 900px) and (pointer: fine) {
   .intro { align-self: stretch; display: flex; flex-direction: column; min-height: 0; max-width: none; padding-bottom: 0; }
-  .intro-top { flex: none; height: var(--top-h); }
-  .pane { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--rule); background: var(--paper); }
-  .pg { position: absolute; inset: 0; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .25s ease-out; }
+  /* the heading block fits its content and keeps one gap to the divider on every page: the name, badge and role read
+     as one tight group, and the divider sits nearer the page it heads than the role above it */
+  .intro-top { flex: none; padding-bottom: 28px; }
+  /* no frame: the pane is page, flush with the heading. One hairline under the heading block marks where the pages
+     swap; the cycle's lanes ride on it. The pane keeps a fixed height, so spare room below is just page. */
+  .pane { position: relative; flex: 1; min-height: 0; border-top: 1px solid var(--rule); }
+  .pg { position: absolute; inset: 0; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .25s ease-out;
+    scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
   .pg.on { opacity: 1; pointer-events: auto; }
-  .pg-intro { padding: 20px 22px 40px; }
+  .pg-intro { padding: 20px 12px 16px 0; }
   .pg-intro > :first-child { margin-top: 0; }
-  .pg-part { display: block; padding-bottom: 40px; }
-  .pg-part .dt-hd { padding: 10px 22px; font-size: 19px; }
-  .pg-part .dt-hd span { font-size: 13px; }
-  .pg-part .dt-bd { padding: 14px 22px; }
-  .pg-part .dt-bd p { font-size: 18px; line-height: 1.4; }
-  .pg-part .dt-bd .dt-small { margin-top: 10px; font-size: 13px; }
-  .pg-part .dt-bd .dt-small:first-child { margin-top: 0; }
-  .pg-part .dt-bd .dt-act { margin-top: 12px; font-size: 14px; }
-  .dots { display: flex; gap: 5px; position: absolute; left: 22px; bottom: 16px; }
-  .dots i { width: 7px; height: 7px; border: 1px solid var(--ink-2); }
-  .dots i.on { background: var(--ink); border-color: var(--ink); }
+  .pg-part { display: block; padding: 20px 12px 16px 0; }
+  .pg-part .dt-hd b { font-size: clamp(26px, 2.2vw, 30px); }
+  .pg-part .dt-bd { padding-top: 18px; gap: 12px; }
+  .pg-part .dt-bd p:not([class]) { font-size: 16px; }   /* plain paragraphs only, not labels or actions */
+  .pg-part .dt-list li { font-size: 15px; }
+  .pg-part .sq i { width: 10px; height: 10px; }
+  /* where the cycle is: one lane per page laid on the hairline, like the buses on the board, the current one lit */
+  .dots { display: flex; gap: 4px; position: absolute; left: 0; right: 0; top: -2px; }
+  .dots i { flex: 1; max-width: 40px; height: 3px; background: var(--rule); transition: background-color .25s var(--ease-out); }
+  .dots i.on { background: var(--ink); box-shadow: 0 0 8px color-mix(in oklab, var(--neon) 60%, transparent); }
+  .dots:has(> i:only-child) { visibility: hidden; }   /* one page has nothing to cycle through */
 }
 
 /* ---- detail panel: phones and touch screens only ---- */
@@ -50,11 +59,12 @@ svg .pr.on .ext { stroke-dashoffset: 0; }
     padding: 10px var(--gut) calc(12px + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--paper) 94%, transparent);
     border-top: 1.5px solid var(--ink); box-shadow: 0 -10px 24px rgba(0, 0, 0, .55);
     backdrop-filter: blur(6px); }
-  .panel .dt-hd { margin: 0 calc(-1 * var(--gut)); padding-inline: var(--gut); }
-  .panel .dt-bd { padding-inline: 0; }
+  .panel { padding-top: 16px; }
+  .panel .dt-hd { padding-bottom: 10px; }
+  .panel .dt-bd { padding-top: 10px; }
   .panel-idle { margin: 18px 0; font: 500 14px/1.4 var(--font); color: var(--ink-2); text-align: center; }
   body { padding-bottom: 120px; }   /* the end of the page can scroll clear of the panel */
 }
 @media (prefers-reduced-motion: reduce) {
-  svg .ext, .pg { transition: none; }
+  .pg, .dots i { transition: none; }
 }

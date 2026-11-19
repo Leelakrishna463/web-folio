@@ -2,13 +2,15 @@
 // The page's readable column. On laptops it is the details pane: the heading and role line stay put on top (with the
 // page's `fixed` slot, e.g. Contact's address), and below them the pane shows the intro (lede, then whatever the page
 // adds) until a part is hovered, focused or cycled to; then that part's details take its place (scripts/pane.ts).
-// Elsewhere the intro simply reads in full.
+// Elsewhere the intro simply reads in full. The `status` slot sits right under the heading (the Overview's Active badge).
+// The heading block fits its content, so the pane starts right under it on every page.
 interface Props { heading: string; role?: string; lede?: string }
 const { heading, role, lede } = Astro.props;
 ---
 <section class="intro" aria-labelledby="page-heading">
   <div class="intro-top">
     <h1 id="page-heading">{heading}</h1>
+    <slot name="status" />
     {role && <p class="role">{role}</p>}
     <slot name="fixed" />
   </div>

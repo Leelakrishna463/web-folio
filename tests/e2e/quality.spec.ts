@@ -9,10 +9,10 @@ import projects from '../../src/data/api/v1/projects.json' with { type: 'json' }
 const ROUTES = ['/', '/about', '/skills', '/experience', '/projects', '/contact'];
 // the facts a reader must get on each page, with no script running
 const FACTS: Record<string, string[]> = {
-  '/': [profile.partNumber, profile.summary, profile.status.text],
+  '/': [profile.fullName, profile.summary, profile.status.text],
   '/about': about.pins.flatMap((p) => p.lines),
-  '/skills': skills.modules.flatMap((m) => m.chips.filter(Boolean).map((c) => c!.name)).concat(skills.next),
-  '/experience': experience.roles.flatMap((r) => [r.company, r.title, r.impact]),
+  '/skills': skills.modules.flatMap((m) => m.chips.filter(Boolean).map((c) => c!.name)).concat(skills.also),
+  '/experience': experience.roles.flatMap((r) => [r.company, r.title, ...r.highlights.map((h) => h.replaceAll('**', ''))]),
   '/projects': projects.projects.flatMap((p) => [p.name, p.problem, p.fix, p.result]),
   '/contact': [profile.email, profile.replyTime],
 };

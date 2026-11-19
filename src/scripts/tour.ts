@@ -1,4 +1,4 @@
-// The tour: on fine pointers, each listed part opens in turn (first at 2.6 s, then every 3.6 s). Hovering or focusing
+// The tour: on fine pointers, each listed part opens in turn (the intro holds 8 s, then a part every 3.6 s). Hovering or focusing
 // the figure hands control to the reader; the tour resumes 6 s after they leave. Never on touch or under reduced motion.
 import type { Probe } from './probe';
 
@@ -13,6 +13,6 @@ export function initTour(probe: Probe, keys: string[], fig: HTMLElement): () => 
   fig.addEventListener('pointerleave', release);
   fig.addEventListener('focusin', hold);
   fig.addEventListener('focusout', release);
-  const start = window.setTimeout(() => { next(); timer = window.setInterval(next, 3600); }, 2600);
+  const start = window.setTimeout(() => { next(); timer = window.setInterval(next, 3600); }, 8000);
   return () => { clearTimeout(start); clearInterval(timer); clearTimeout(resume); };
 }

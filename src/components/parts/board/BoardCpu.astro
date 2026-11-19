@@ -3,12 +3,11 @@
 import Probe from '../../svg/Probe.astro';
 import Pins from '../../svg/Pins.astro';
 import Lines from '../../svg/Lines.astro';
-import type { Pt } from '../../../lib/geom/path';
-interface Props { cx: number; cy: number; s: number; n: number; label: string; lead: { from: Pt; dir: 'u' | 'd' | 'l' | 'r'; len?: number } }
-const { cx, cy, s, n, label, lead } = Astro.props;
+interface Props { cx: number; cy: number; s: number; n: number; label: string }
+const { cx, cy, s, n, label } = Astro.props;
 const h = s / 2, pitch = (s - 32) / (n - 1), k = s / 140;
 ---
-<Probe key="u1" label={label} href="/about" lead={lead} class="l3 mark lit">
+<Probe key="u1" label={label} href="/about" class="l3 mark lit">
   <Pins side="t" x={cx - h + 16} y={cy - h} n={n} pitch={pitch} len={8} />
   <Pins side="b" x={cx - h + 16} y={cy + h} n={n} pitch={pitch} len={8} />
   <Pins side="l" x={cx - h} y={cy - h + 16} n={n} pitch={pitch} len={8} />

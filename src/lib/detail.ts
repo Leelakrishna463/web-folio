@@ -1,16 +1,23 @@
-// What a probe-able part says, for the details pane, the phone panel and the screen-reader list
-export type Row = { small: string } | { text: string } | { load: 1 | 2 | 3; text: string } | { act: string };
-export interface Detail { key: string; title: string; tag?: string; rows: Row[] }
+// What a probe-able part says, for the details pane, the phone panel and the screen-reader list. Every part reads the
+// same way: tag (where it sits on the board), title (its real name), meta (one line: role · dates, stack, level…),
+// then rows. In text, **marked** runs (numbers, results) are picked out and never split across lines.
+export type Row =
+  | { text: string }                     // a paragraph
+  | { list: string[] }                   // results, one per line
+  | { small: string }                    // a section label (Problem, What I did, Result)
+  | { load: 1 | 2 | 3; text: string }    // a skill level: three squares and its name
+  | { act: string };                     // what clicking the part does
+export interface Detail { key: string; title: string; tag?: string; meta?: string; rows: Row[] }
 
-/** A row's class and text, for rendering. */
-export function rowView(r: Row): { cls?: string; text: string; load?: 1 | 2 | 3 } {
-  if ('small' in r) return { cls: 'dt-small', text: r.small };
-  if ('act' in r) return { cls: 'dt-act', text: r.act };
-  if ('load' in r) return { cls: 'dt-load', text: r.text, load: r.load };
-  return { text: r.text };
-}
+/** Text split into plain and **picked-out** runs. */
+export const runs = (s: string): { t: string; b: boolean }[] =>
+  s.split(/\*\*(.+?)\*\*/).map((t, i) => ({ t, b: i % 2 === 1 })).filter((r) => r.t);
+
+/** Text without its ** marks. */
+export const plain = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '$1');
 
 /** The facts a part states, in plain words (actions such as "Click to open" left out). */
 export function plainText(d: Detail): string {
-  return `${d.title}${d.tag ? ` (${d.tag})` : ''}: ${d.rows.filter((r) => !('act' in r)).map((r) => rowView(r).text).join(' ')}`;
+  const body = d.rows.flatMap((r) => ('act' in r ? [] : 'list' in r ? r.list : 'small' in r ? [`${r.small}:`] : [r.text]));
+  return `${d.title}${d.tag ? ` (${d.tag})` : ''}${d.meta ? `, ${d.meta}` : ''}: ${body.map(plain).join(' ')}`;
 }

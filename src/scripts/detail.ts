@@ -7,5 +7,5 @@ export function detailFor(key: string): DocumentFragment | null {
 /** Plain text of a part's details, for the live region. */
 export function detailText(key: string): string {
   const f = detailFor(key);
-  return f ? [...f.querySelectorAll('b, span:not(.sq), p')].map((n) => n.textContent?.trim()).filter(Boolean).join('. ') : '';
+  return f ? [...f.querySelectorAll('b, span:not(.sq), p, li')].map((n) => n.textContent?.trim()).filter(Boolean).join('. ') : '';
 }

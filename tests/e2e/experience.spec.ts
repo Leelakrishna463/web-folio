@@ -9,7 +9,8 @@ test('renders every fact from the API data', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Experience');
   await expect(page.locator('.intro')).toContainText(`${roles[0].from} to now`);
   for (const r of roles) {
-    for (const s of [r.company, r.title, r.from, r.impact]) await expect(page.locator('ul.sr')).toContainText(s);
+    // the screen-reader list carries every result (the ** marks that pick out numbers are not read)
+    for (const s of [r.company, r.title, r.from, ...r.highlights.map((h) => h.replaceAll('**', ''))]) await expect(page.locator('ul.sr')).toContainText(s);
   }
   const fig = page.locator('svg[data-figure]:visible');
   for (const r of roles) await expect(fig).toContainText(r.title);
