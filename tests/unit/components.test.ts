@@ -204,3 +204,27 @@ describe('Dimm', () => {
     });
   });
 });
+
+// ---- Overview: the small sticks carry every skill as an icon ----
+import BoardRam from '../../src/components/parts/board/BoardRam.astro';
+
+describe('BoardRam', () => {
+  const chips = ['DOCKER', 'KAFKA', 'ELASTICSEARCH', 'KUBERNETES', 'NGINX', 'ANSIBLE', 'GIT'];
+  const render = (names: string[]) => c.renderToString(BoardRam, { props: { x: 0, y: 0, w: 256, sh: 38, gap: 10,
+    sticks: [{ key: 'u2d', label: 'U2, RAM, Infra module', short: 'INFRA', chips: names }] } });
+
+  it('draws all seven skills of a stick as icons, side by side inside the stick', async () => {
+    const html = await render(chips);
+    expect(count(html, /<use href="#i-/g)).toBe(7);
+    const xs = [...html.matchAll(/<rect x="([\d.]+)"[^>]*width="([\d.]+)"[^>]*class="body"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    expect(xs).toHaveLength(7);
+    for (let i = 1; i < xs.length; i++) expect(xs[i][0]).toBeGreaterThanOrEqual(xs[i - 1][0] + xs[i - 1][1]);
+    expect(xs.at(-1)![0] + xs.at(-1)![1]).toBeLessThanOrEqual(256 - 40);   // clear of the stick's short label
+  });
+
+  it('a three-skill stick keeps its three wide chips', async () => {
+    const html = await render(chips.slice(0, 3));
+    expect(count(html, /class="body"/g)).toBe(3);
+    expect(html).not.toContain('FREE');
+  });
+});

@@ -41,7 +41,7 @@ const linkNames = profile.links.map((l) => l.name);
 const listed = (names: string[], last: string) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`;
 const channels = ['email', ...linkNames];
 // every icon the board draws (skills, profiles, the email controller), defined once for both builds
-const icons = [...skills.modules.flatMap((m) => m.chips.map((c) => c?.name ?? '')), ...linkNames, 'email', ...(repos ? ['github'] : [])].map(iconFor).filter((n): n is string => !!n);
+const icons = [...skills.modules.flatMap((m) => m.chips.map((c) => c.name)), ...linkNames, 'email', ...(repos ? ['github'] : [])].map(iconFor).filter((n): n is string => !!n);
 
 // what each part says to screen readers; the wide and narrow builds share these
 const LABEL = {
