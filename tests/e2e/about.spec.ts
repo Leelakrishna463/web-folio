@@ -45,7 +45,7 @@ test.describe('phone', () => {
   test('tapping a pin fills the panel', async ({ page }) => {
     await page.goto('/about');
     await page.locator('svg.narrow [data-key="python"]').tap();
-    await expect(page.locator('[data-panel]')).toContainText('PYTHON');
+    await expect(page.locator('[data-panel]')).toContainText('Python');
     await expect(page.locator('[data-panel]')).toContainText('Core language.');
   });
 });

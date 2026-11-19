@@ -7,9 +7,9 @@ const { current, resumeUrl } = Astro.props;
 const { name } = await getResource('profile');
 const LINKS: [Section, string, string][] = [
   ['overview', '/', 'Overview'],
-  ['about', '/about', 'About'],
-  ['skills', '/skills', 'Skills'],
   ['experience', '/experience', 'Experience'],
+  ['skills', '/skills', 'Skills'],
+  ['about', '/about', 'About'],
   ['projects', '/projects', 'Projects'],
   ['contact', '/contact', 'Contact'],
 ];

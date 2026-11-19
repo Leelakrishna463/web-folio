@@ -45,10 +45,10 @@ const icons = [...skills.modules.flatMap((m) => m.chips.map((c) => c.name)), ...
 
 // what each part says to screen readers; the wide and narrow builds share these
 const LABEL = {
-  cpu: `U1, CPU: About me. ${profile.name}, ${profile.role}. Opens page 2.`,
+  cpu: `U1, CPU: About me. ${profile.name}, ${profile.role}. Opens page 4.`,
   gpu: `U4, graphics card: Projects. Opens page 5.${repos ? ' Each project with a GitHub icon links to its code.' : ''}`,
   nic: `U5, network card: Contact by ${listed(channels, 'or')}. Opens page 6.`,
-  ssd: 'U3, SSD: Experience. Roles, oldest to newest. Opens page 4.',
+  ssd: 'U3, SSD: Experience. Roles, oldest to newest. Opens page 2.',
 };
 
 const STICK = ['u2a', 'u2b', 'u2c', 'u2d'];

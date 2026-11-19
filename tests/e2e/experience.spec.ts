@@ -47,6 +47,6 @@ test.describe('phone', () => {
   test('tapping a role fills the panel with its result', async ({ page }) => {
     await page.goto('/experience');
     await page.locator(`svg.narrow [data-key="${roles[0].id}"]`).tap();
-    await expect(page.locator('[data-panel]')).toContainText(roles[0].impact);
+    await expect(page.locator('[data-panel]')).toContainText(roles[0].highlights[0]);
   });
 });

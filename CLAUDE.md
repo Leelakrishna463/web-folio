@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) runs check → unit → e2e → build → Lighth
 | `src/components/parts/` | Page parts: Cpu, Dimm, RoleChip, VramChip, NicCard, and `board/` (Overview's small parts). |
 | `src/components/layout/` | Base, Header, Intro, Stage, Details (per-part `<template>`s + screen-reader list), DetailPanel. |
 | `src/scripts/` | Client runtime, ~9 KB gz: probe, pane (details pane), panel (phone), blips, tour, copy; booted by `figure.ts`. |
-| `src/pages/` | `/`, `/about`, `/skills`, `/experience`, `/projects`, `/contact`. |
+| `src/pages/` | `/`, `/experience`, `/skills`, `/about`, `/projects`, `/contact` (the nav's page order). |
 | `tests/` | `unit/` (Vitest), `e2e/` (Playwright), `fixtures/` (test-only `/fixture` page, injected when `LEE_FIXTURES=1`). |
 | `design/` | The approved static design pages (`lee-*.html` + `ds/`). **Visual reference only**; the site is built in `src/`. |
 | `docs/superpowers/` | Specs and implementation plans. |
@@ -69,6 +69,7 @@ contact page; the light "datasheet" theme.
 ## Next steps
 
 1. Replace every `[bracketed]` placeholder in `src/data/api/v1/*.json` with Lee's real details (companies, roles,
-   years, projects, impact, email, résumé URL, reply time, next skill). RAM load levels are guesses; confirm them.
+   years, projects, impact, email, résumé URL, reply time). Fill the 7 skill levels left as `"[level]"` in
+   `skills.json` (1 Familiar, 2 Proficient, 3 Expert).
 2. Deploy to Vercel and connect the domain (lee.sh or lee.dev).
 3. When a real API exists, set `LEE_API_BASE` in Vercel; the JSON schema is the contract.

@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 
 const ROUTES = [
   ['/', 'Overview'],
-  ['/about', 'About'],
-  ['/skills', 'Skills'],
   ['/experience', 'Experience'],
+  ['/skills', 'Skills'],
+  ['/about', 'About'],
   ['/projects', 'Projects'],
   ['/contact', 'Contact'],
 ] as const;
@@ -23,6 +23,13 @@ for (const [path, name] of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('the sections run Overview, Experience, Skills, About, Projects, Contact', async ({ page }) => {
+  await page.goto('/');
+  const links = page.getByRole('navigation', { name: 'Sections' }).getByRole('link');
+  expect((await links.allTextContents()).map((t) => t.trim())).toEqual(ROUTES.map(([, name], i) => `${i + 1}${name}`));
+  expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(ROUTES.map(([path]) => path));
+});
 
 test.describe('details pane: desktop', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop only');
