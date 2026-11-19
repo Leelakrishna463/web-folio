@@ -158,3 +158,49 @@ describe('Intro', () => {
     expect(html).toContain('data-page="intro"');
   });
 });
+
+// ---- Skills page: a stick of seven chip sites, each skill its own icon chip ----
+import Dimm from '../../src/components/parts/Dimm.astro';
+
+describe('Dimm', () => {
+  const loadNames = { 1: 'Familiar', 2: 'Proficient', 3: 'Expert' } as const;
+  const seven = { id: 'B2', group: 'Infra', short: 'INFRA', chips: [
+    { name: 'Docker', load: 2 }, { name: 'Kafka', load: 2 }, { name: 'Elasticsearch', load: 2 }, { name: 'Kubernetes', load: '[level]' },
+    { name: 'Nginx', load: '[level]' }, { name: 'Ansible', load: '[level]' }, { name: 'PostgreSQL', load: 3 },
+  ] } as const;
+  const three = { id: 'A1', group: 'Languages', short: 'LANG', chips: [{ name: 'Python', load: 3 }, { name: 'C++', load: 1 }, { name: 'JavaScript', load: 1 }] } as const;
+  const builds = [{ big: true, w: 700, h: 132 }, { big: false, w: 340, h: 200 }];
+  const render = (module: unknown, b: (typeof builds)[number]) =>
+    c.renderToString(Dimm, { props: { module, index: 3, x: 0, y: 0, ...b, loadNames } });
+
+  for (const b of builds) describe(b.big ? 'wide' : 'narrow', () => {
+    it('draws every skill as its own probe-able chip with its icon and its name in its own case', async () => {
+      const html = await render(seven, b);
+      expect(count(html, /tabindex="0"/g)).toBe(7);
+      for (const ch of seven.chips) expect(html).toContain(`>${ch.name}</text>`);
+      expect(html).toContain('href="#i-elasticsearch"');
+      expect(html).toContain('href="#i-kubernetes"');
+    });
+
+    it('fits the longest name inside its chip', async () => {
+      const html = await render(seven, b);
+      const cw = Number(html.match(/<rect[^>]*width="([\d.]+)"[^>]*class="body"/)![1]);
+      const size = Number(html.match(/font-size="([\d.]+)"[^>]*>Elasticsearch</)![1]);
+      expect(size * 'Elasticsearch'.length * 0.52).toBeLessThanOrEqual(cw - 8);
+      expect(size).toBeGreaterThanOrEqual(b.big ? 10 : 8.5);
+    });
+
+    it('a [level] placeholder names itself and fills no squares', async () => {
+      const html = await render({ ...three, chips: [{ name: 'Flask', load: '[level]' }] }, b);
+      expect(html).toContain('aria-label="Flask, Languages: [level]."');
+      expect(count(html, /<rect[^>]*class="ink in"/g)).toBe(0);
+      expect(count(html, /<rect[^>]*class="thin in"/g)).toBe(3);
+    });
+
+    it('a short stick draws bare footprints for its unused sites, not parts', async () => {
+      const html = await render(three, b);
+      expect(count(html, /tabindex="0"/g)).toBe(3);
+      expect(count(html, /class="dash"/g)).toBe(4);
+    });
+  });
+});
