@@ -63,6 +63,6 @@ test.describe('phone', () => {
     await expect(page.locator('.brd:visible')).toHaveCount(0);
     await expect(page.locator('.blip:visible')).toHaveCount(0);
     await page.locator('svg.narrow [data-key="u4"]').tap();
-    await expect(page.locator('[data-panel]')).toContainText('PROJECTS');
+    await expect(page.locator('[data-panel]')).toContainText('Projects');
   });
 });
