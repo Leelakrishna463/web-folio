@@ -123,27 +123,38 @@ describe('lettering fits its part', () => {
   });
 
   const role = { id: 'r9', kind: 'NAND' as const, company: LONG, title: LONG, from: '2019', to: '2021', impact: 'word '.repeat(120).trim() };
-  it('RoleChip: long company and title fit, and the impact stops inside the chip', async () => {
-    const html = await c.renderToString(RoleChip, { props: { role, lit: 1, x: 0, y: 0, w: 210, h: 186, chars: 27 } });
-    // the company is bold caps (.lt, ~0.6em a character), the title the narrower .lab (~0.5em)
-    const [company, title] = texts(html).filter((x) => x.text === LONG);
-    expect(company.size * 0.6 * LONG.length).toBeLessThanOrEqual(210 - 32);
-    expect(title.size * 0.5 * LONG.length).toBeLessThanOrEqual(210 - 32);
+  it('RoleChip: a long company and title wrap at a readable size, and the result stops inside the chip', async () => {
+    const html = await c.renderToString(RoleChip, { props: { role, lit: 1, x: 0, y: 0, w: 226, h: 270 } });
+    const room = 226 - 2 * 14;
+    // the company is bold mixed case (.lt, measured ~0.45em a character); never below 16, wrapping instead
+    const company = [...html.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*class="lt"[^>]*>([^<]*)</g)];
+    expect(company.length).toBeGreaterThanOrEqual(1);
+    for (const m of company) { expect(Number(m[1])).toBeGreaterThanOrEqual(16); expect(Number(m[1]) * 0.47 * m[2].length).toBeLessThanOrEqual(room); }
+    // the title never drops below 15 units: at most two lines, each inside the chip
+    const title = [...html.matchAll(/<text[^>]*font-size="([\d.]+)"[^>]*class="mk role-title"[^>]*>([^<]*)</g)];
+    expect(title.length).toBeLessThanOrEqual(2);
+    for (const m of title) { expect(Number(m[1])).toBe(15); expect(15 * 0.46 * m[2].length).toBeLessThanOrEqual(room); }
     const impact = [...html.matchAll(/<text[^>]*y="([\d.]+)"[^>]*class="mk"[^>]*>([^<]*)</g)];
     expect(impact.length).toBeGreaterThan(0);
-    for (const m of impact) expect(Number(m[1])).toBeLessThanOrEqual(186 - 8);
-    expect(impact.at(-1)![2].endsWith('…')).toBe(true);
+    for (const m of impact) expect(Number(m[1])).toBeLessThanOrEqual(270 - 8);
   });
 
-  it('VramChip: long name, stack and result fit the chip', async () => {
+  it('VramChip: a long name and stack fit, and the result wraps at its readable size inside the chip', async () => {
     const project = { id: 'p9', name: LONG, stack: ['PostgreSQL', 'Elasticsearch', 'Kubernetes', 'Terraform'], problem: 'x', fix: 'y', result: `${LONG} ${LONG}` };
-    const html = await c.renderToString(VramChip, { props: { project, index: 0, x: 0, y: 0, w: 380, h: 106 } });
-    const room = 380 - 32;
-    expect(sizeOf(html, LONG) * 0.6 * LONG.length).toBeLessThanOrEqual(room);
+    const html = await c.renderToString(VramChip, { props: { project, index: 0, x: 0, y: 0, w: 420 } });
+    const room = 420 - 32;
+    expect(sizeOf(html, LONG) * 0.55 * LONG.length).toBeLessThanOrEqual(room);
     const stack = project.stack.join(' · ').toUpperCase();
-    expect(sizeOf(html, stack) * 0.56 * stack.length).toBeLessThanOrEqual(room - 64);
-    const result = `→ ${project.result}`;
-    expect(sizeOf(html, result) * 0.5 * result.length).toBeLessThanOrEqual(room);
+    expect(sizeOf(html, stack) * 0.46 * stack.length).toBeLessThanOrEqual(room - 72);
+    // every result line at 15 units, each inside the chip's width, and the chip tall enough for all of them
+    const lines = [...html.matchAll(/<text[^>]*y="([\d.]+)"[^>]*font-size="([\d.]+)"[^>]*class="mk"[^>]*>([^<]*)</g)];
+    expect(lines.length).toBeGreaterThan(1);
+    const h = Number(html.match(/<rect[^>]*height="([\d.]+)"[^>]*class="body"/)![1]);
+    for (const m of lines) {
+      expect(Number(m[2])).toBe(15);
+      expect(15 * 0.46 * m[3].length).toBeLessThanOrEqual(room);
+      expect(Number(m[1])).toBeLessThanOrEqual(h - 8);
+    }
   });
 });
 
@@ -226,5 +237,35 @@ describe('BoardRam', () => {
     const html = await render(chips.slice(0, 3));
     expect(count(html, /class="body"/g)).toBe(3);
     expect(html).not.toContain('FREE');
+  });
+});
+
+// ---- Overview: the drive's company names read at one size, however long ----
+import BoardSsd from '../../src/components/parts/board/BoardSsd.astro';
+
+describe('BoardSsd', () => {
+  const roles = [{ company: 'embedUR Systems', years: '2021' }, { company: 'Decathlon Technology UK', years: '2022–2024' }, { company: 'PrivateCircle', years: '2024–NOW' }];
+  const builds = [{ w: 320, h: 110, min: 11 }, { w: 292, h: 80, min: 9.5 }];
+  for (const b of builds) it(`${b.w}×${b.h}: every company at one size, large enough, inside its chip`, async () => {
+    const html = await c.renderToString(BoardSsd, { props: { x: 0, y: 0, w: b.w, h: b.h, roles, label: 'U3' } });
+    const names = [...html.matchAll(/font-size="([\d.]+)"[^>]*class="lt"[^>]*>([^<]+)</g)].map((m) => ({ size: Number(m[1]), t: m[2] }));
+    expect(names.map((n) => n.t).join(' ')).toContain('DECATHLON');
+    expect(new Set(names.map((n) => n.size)).size).toBe(1);
+    expect(names[0].size).toBeGreaterThanOrEqual(b.min);
+    const cw = Number(html.match(/<rect[^>]*width="([\d.]+)"[^>]*class="body"/)![1]);
+    for (const n of names) expect(n.size * n.t.length * 0.6).toBeLessThanOrEqual(cw - 14 + 1e-6);
+  });
+
+  for (const b of builds) it(`${b.w}×${b.h}: every name starts at one height and every year sits on one line`, async () => {
+    const html = await c.renderToString(BoardSsd, { props: { x: 0, y: 0, w: b.w, h: b.h, roles, label: 'U3' } });
+    const texts = [...html.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*class="(lt|num yr)"[^>]*>([^<]+)</g)].map((m) => ({ x: m[1], y: Number(m[2]), cls: m[3], t: m[4] }));
+    const firstLines = ['EMBEDUR', 'DECATHLON', 'PRIVATE'].map((t) => texts.find((x) => x.t === t)!.y);
+    expect(new Set(firstLines).size).toBe(1);
+    const years = texts.filter((x) => x.cls === 'num yr').map((x) => x.y);
+    expect(years).toHaveLength(3);
+    expect(new Set(years).size).toBe(1);
+    // the block (first name line to the years) sits inside the chip
+    expect(firstLines[0]).toBeGreaterThan(9);
+    expect(years[0]).toBeLessThan(b.h - 9);
   });
 });

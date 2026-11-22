@@ -45,10 +45,10 @@ const icons = [...skills.modules.flatMap((m) => m.chips.map((c) => c.name)), ...
 
 // what each part says to screen readers; the wide and narrow builds share these
 const LABEL = {
-  cpu: `U1, CPU: About me. ${profile.name}, ${profile.role}. Opens page 4.`,
-  gpu: `U4, graphics card: Projects. Opens page 5.${repos ? ' Each project with a GitHub icon links to its code.' : ''}`,
+  cpu: `U1, CPU: About me. ${profile.name}, ${profile.role}. Opens page 2.`,
+  gpu: `U4, graphics card: Projects. Opens page 4.${repos ? ' Each project with a GitHub icon links to its code.' : ''}`,
   nic: `U5, network card: Contact by ${listed(channels, 'or')}. Opens page 6.`,
-  ssd: 'U3, SSD: Experience. Roles, oldest to newest. Opens page 2.',
+  ssd: 'U3, SSD: Experience. Roles, oldest to newest. Opens page 3.',
 };
 
 const STICK = ['u2a', 'u2b', 'u2c', 'u2d'];
@@ -59,21 +59,21 @@ const sticks = skills.modules.map((m, i) => {
   const levels = m.chips.map((c) => ({ load: c.load, text: `${c.name} · ${levelName(c.load, legend).toLowerCase()}` }));
   return {
     key: STICK[i], short: m.short, chips: names.map(up),
-    label: `U2, RAM, ${m.group} module: ${names.join(', ')}. Opens Skills, page 3.`,
+    label: `U2, RAM, ${m.group} module: ${names.join(', ')}. Opens Skills, page 5.`,
     detail: { key: STICK[i], title: m.group, tag: `U2 · DIMM ${m.id}`, meta: `One of ${skills.modules.length} skill modules`,
       rows: [...levels, open] },
   };
 });
-// each part's page on the Overview: a short tour of what its section holds
+// each part's page on the Overview: a short tour of what its section holds, in the nav's page order
 const span = (r: { from: string; to: string | null }) => { const a = year(r.from), b = r.to ? year(r.to) : 'now'; return a === b ? a : `${a}–${b}`; };
 const details: Detail[] = [
   { key: 'u1', title: 'About me', tag: 'U1 · CPU', meta: `${profile.fullName} · ${profile.city}`,
     rows: [{ text: profile.summary }, { list: [`**${profile.years} years** building backend systems`, `Core stack: ${profile.coreStack.join(', ')}`] }, open] },
-  ...sticks.map((s) => s.detail),
   { key: 'u3', title: 'Experience', tag: 'U3 · SSD', meta: `${experience.roles.length} roles, ${experience.roles[0].from} to now`,
     rows: [{ list: [...experience.roles].reverse().map((r) => `**${r.company}** · ${r.title} · ${span(r)}`) }, open] },
   { key: 'u4', title: 'Projects', tag: 'U4 · GPU', meta: `${projects.projects.length} projects`,
     rows: [{ list: projects.projects.map((p) => `**${p.name}** · ${p.stack.join(', ')}`) }, ...(repos ? [{ text: 'The GitHub icon on a chip opens its code.' }] : []), open] },
+  ...sticks.map((s) => s.detail),
   { key: 'u5', title: 'Contact', tag: 'U5 · NIC', meta: profile.email,
     rows: [{ text: linkNames.length ? `Email first; ${listed(linkNames, 'and')} too.` : 'One channel: email.' }, { text: `Every message gets a reply, usually within **${profile.replyTime}**.` }, open] },
 ];
@@ -122,14 +122,14 @@ const NR: Ram = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
       <p class="hint">Every part connects only to the CPU. Hover a part to read it; click to open its page.</p>
     </Intro>
     <Figure label={`The whole board: ${profile.name}'s CPU in the centre, wired to RAM for skills, an SSD for experience, a graphics card for projects and a network card for contact.`}
-            wide={[1000, 740]} narrow={[360, 860]} tour={['u1', ...STICK, 'u3', 'u4', 'u5']}>
+            wide={[1000, 740]} narrow={[360, 860]} tour={['u1', 'u3', 'u4', ...STICK, 'u5']}>
       <Fragment slot="wide">
         {buses.map((l) => <>
           <Trace points={l.pts} blip={l.blip} />
           <Net points={l.pts} keys={`${l.key} u1`} square lane={l.k} class="over" />
         </>)}
         <BoardGpu x={94} y={40} w={340} h={160} projects={projectChips} label={LABEL.gpu} />
-        <BoardNic x={670} y={117.5} w={316} h={150} label={LABEL.nic} links={linkNames.map(up)} />
+        <BoardNic x={670} y={117.5} w={316} h={150} label={LABEL.nic} links={profile.links} email={profile.email} />
         <BoardSsd x={10} y={492.5} w={320} h={110} roles={roles} label={LABEL.ssd} />
         <BoardRam {...RAM} sticks={sticks} />
         <BoardCpu cx={C[0]} cy={C[1]} s={S} n={N} label={LABEL.cpu} />
@@ -150,7 +150,7 @@ const NR: Ram = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
         <Tag x={180} y={192} des="U1" name="About me" anchor="middle" />
         <BoardGpu x={44} y={220} w={300} h={128} projects={projectChips} label={LABEL.gpu} />
         <Tag x={344} y={384} des="U4" name="Projects" anchor="end" />
-        <BoardNic x={32} y={404} w={300} h={108} label={LABEL.nic} links={linkNames.map(up)} />
+        <BoardNic x={32} y={404} w={300} h={108} label={LABEL.nic} links={profile.links} email={profile.email} />
         <Tag x={32} y={540} des="U5" name="Contact" />
         <BoardRam {...NR} sticks={sticks} />
         <Tag x={46} y={712} des="U2" name="Skills" />

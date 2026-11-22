@@ -13,7 +13,8 @@ test('renders every fact from the API data', async ({ page }) => {
     for (const s of [r.company, r.title, r.from, ...r.highlights.map((h) => h.replaceAll('**', ''))]) await expect(page.locator('ul.sr')).toContainText(s);
   }
   const fig = page.locator('svg[data-figure]:visible');
-  for (const r of roles) await expect(fig).toContainText(r.title);
+  // a long title wraps onto two lines in its chip, so look for each word
+  for (const r of roles) for (const w of r.title.split(' ')) await expect(fig).toContainText(w);
   await expect(fig).toContainText('CURRENT');
 });
 

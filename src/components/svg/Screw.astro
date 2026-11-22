@@ -1,8 +1,9 @@
 ---
-// A screw holding a card down in its notch: a standoff under the board, a pan head with a cross slot
+// A screw holding a card down in its notch: a round pan head with a cross slot, centred on the notch. The notch itself
+// is the board's half-round cut-out; only the screw is a full circle.
 interface Props { x: number; y: number }
 const { x, y } = Astro.props;
+const r = 10;
 ---
-<circle cx={x} cy={y} r="16" class="standoff" />
-<circle cx={x} cy={y} r="10" class="screw" />
+<circle cx={x} cy={y} r={r} class="screw" />
 <path d={`M${x - 5} ${y}h10M${x} ${y - 5}v10`} class="ln" />

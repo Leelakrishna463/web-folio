@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 
 const ROUTES = [
   ['/', 'Overview'],
-  ['/experience', 'Experience'],
-  ['/skills', 'Skills'],
   ['/about', 'About'],
+  ['/experience', 'Experience'],
   ['/projects', 'Projects'],
+  ['/skills', 'Skills'],
   ['/contact', 'Contact'],
 ] as const;
 
@@ -24,10 +24,10 @@ for (const [path, name] of ROUTES) {
   });
 }
 
-test('the sections run Overview, Experience, Skills, About, Projects, Contact', async ({ page }) => {
+test('the sections run Overview, About, Experience, Projects, Skills, Contact', async ({ page }) => {
   await page.goto('/');
   const links = page.getByRole('navigation', { name: 'Sections' }).getByRole('link');
-  expect((await links.allTextContents()).map((t) => t.trim())).toEqual(ROUTES.map(([, name], i) => `${i + 1}${name}`));
+  expect((await links.allTextContents()).map((t) => t.trim())).toEqual(ROUTES.map(([, name]) => name));
   expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(ROUTES.map(([path]) => path));
 });
 

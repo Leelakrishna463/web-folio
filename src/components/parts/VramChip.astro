@@ -1,16 +1,22 @@
 ---
-// A memory chip on the graphics card holding one project: slot, stack, name and its result. Port of design/lee-gpu.html vram().
+// A memory chip on the graphics card holding one project: slot, stack, name and its result. Port of design/lee-gpu.html
+// vram(). Every row is set to read at the drawing's laptop scale; the result wraps (lib/vram-chip.ts) rather than shrinks.
+// A project with a repo leaves the end of its name row to the GitHub link the page draws over it.
 import Chip from '../svg/Chip.astro';
 import { fit } from '../../lib/text';
+import { resultLines, repoOf, vramHeight, ICON, VC, VROWS } from '../../lib/vram-chip';
 import type { Project } from '../../lib/schema';
-interface Props { project: Project; index: number; x: number; y: number; w: number; h: number; narrow?: boolean }
-const { project: p, index, x, y, w, h, narrow = false } = Astro.props;
-const stack = p.stack.join(' · ').toUpperCase(), result = `→ ${p.result}`, room = w - 32;
+// h: the height every chip on the card shares (the longest result's); without it, the chip fits its own
+interface Props { project: Project; index: number; x: number; y: number; w: number; h?: number; narrow?: boolean }
+const { project: p, index, x, y, w, narrow = false } = Astro.props;
+const stack = p.stack.join(' · ').toUpperCase(), room = w - 2 * VC.PAD, tx = x + VC.PAD;
+const lines = resultLines(p, room), nameRoom = repoOf(p) ? room - ICON - 12 : room;
+const h = Math.max(Astro.props.h ?? 0, vramHeight(lines.length));
 ---
 <Chip x={x} y={y} w={w} h={h} pins="tb" pitch={8} len={4} lit={2}
       probe={{ key: p.id, label: `${p.name}. Problem: ${p.problem}. What I did: ${p.fix}. Result: ${p.result}` }}>
-  <text x={x + 16} y={y + 24} font-size="10.5" class="lab in">VRAM_0{index + 1}</text>
-  <text x={x + w - 16} y={y + 24} font-size={fit(stack, room - 64, 10.5, 0.56)} text-anchor="end" class="lab in">{stack}</text>
-  <text x={x + 16} y={y + h / 2 + 6} font-size={fit(p.name, room, narrow ? 18 : 21, 0.6)} class="lt">{p.name}</text>
-  <text x={x + 16} y={y + h - 20} font-size={fit(result, room, 13, 0.5)} class="mk">{result}</text>
+  <text x={tx} y={y + VROWS.label} font-size={VC.LABEL} class="lab in">VRAM_0{index + 1}</text>
+  <text x={x + w - VC.PAD} y={y + VROWS.label} font-size={fit(stack, room - 72, VC.LABEL, 0.46)} text-anchor="end" class="lab in">{stack}</text>
+  <text x={tx} y={y + VROWS.name} font-size={fit(p.name, nameRoom, narrow ? VC.NAME_NARROW : VC.NAME, 0.55)} class="lt">{p.name}</text>
+  {lines.map((l, i) => <text x={tx} y={y + VROWS.body + i * VC.LH} font-size={VC.BODY} class="mk">{l}</text>)}
 </Chip>

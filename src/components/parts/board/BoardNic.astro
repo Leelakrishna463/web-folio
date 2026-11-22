@@ -1,7 +1,9 @@
 ---
 // U5 on the Overview: a network card. Four RJ45 jacks on its bracket, the controller that is Lee's email (the Gmail
 // logo), and beside it one chip per profile (its logo: LinkedIn, GitHub…) wired into it; its keyed edge connector sits on the back end, facing the
-// CPU, in the slot its bus lands on
+// CPU, in the slot its bus lands on. Like the graphics card's repo icons, each logo with a real address is a link of its
+// own (the Gmail logo writes an email, each profile logo opens the profile), drawn after the card so a link never sits
+// inside a link; data-of keeps the card lit while one is pointed at (scripts/probe.ts).
 import Probe from '../../svg/Probe.astro';
 import Chip from '../../svg/Chip.astro';
 import Lines from '../../svg/Lines.astro';
@@ -10,8 +12,11 @@ import EdgeConnector from '../../svg/EdgeConnector.astro';
 import Socket from '../../svg/Socket.astro';
 import Icon from '../../svg/Icon.astro';
 import { iconFor } from '../../../lib/icons';
-interface Props { x: number; y: number; w: number; h: number; label: string; links: string[] }
-const { x, y, w, h, label, links } = Astro.props;
+interface Link { name: string; url: string }
+interface Props { x: number; y: number; w: number; h: number; label: string; links: Link[]; email: string }
+const { x, y, w, h, label, links, email } = Astro.props;
+// only a real address becomes a link, never a [bracketed] placeholder
+const real = (u: string) => /^(https?:|mailto:)/.test(u) ? u : undefined;
 const jx = x + w - 40, jh = (h - 24) / 4 - 4;
 // a jack's opening: the mouth, the latch notch below it, and its 8 contacts along the top
 const jacks = [0, 1, 2, 3].map((j) => {
@@ -24,8 +29,8 @@ const cw = 110, ch = h - 44, cx = x + w - 40 - 30 - cw, cy = y + 22;
 // the profile chips, stacked beside the controller, each wired straight into it
 const sw = cx - x - 44, sh = Math.min(28, (ch - 12) / 3), gap = (ch - 3 * sh) / 2;
 const top0 = cy + (ch - (links.length * sh + (links.length - 1) * gap)) / 2;
-const chips = links.map((name, i) => ({ name, icon: iconFor(name), sy: top0 + i * (sh + gap) }));
-const mail = Math.min(34, ch * 0.45);   // the controller's logo
+const chips = links.map((l, i) => ({ name: l.name.toUpperCase(), title: l.name, icon: iconFor(l.name), href: real(l.url), sy: top0 + i * (sh + gap) }));
+const mail = Math.min(34, ch * 0.45), mailTo = email.includes('@') ? `mailto:${email}` : undefined;   // the controller's logo
 ---
 <Probe key="u5" label={label} href="/contact">
   <rect x={x + w} y={y - 8} width="12" height={h + 16} class="paper" />
@@ -38,14 +43,26 @@ const mail = Math.min(34, ch * 0.45);   // the controller's logo
     <Led x={jx + 30} y={k.jy + k.led} w={6} h={k.led} blink delay={k.j * 0.8} />
   </>)}
   <Chip x={cx} y={cy} w={cw} h={ch} pins="tblr" pitch={7} len={4}>
-    <Icon name="gmail" cx={cx + cw / 2} cy={cy + ch / 2 - 8} size={mail} />
+    {!mailTo && <Icon name="gmail" cx={cx + cw / 2} cy={cy + ch / 2 - 8} size={mail} />}
     <Lines x={cx + cw / 2} y={cy + ch / 2 + mail / 2 + 4} rows={[['ALWAYS LISTENING', 10, 'mk']]} />
   </Chip>
   {chips.map((c) => <>
     <path d={`M${x + 16 + sw} ${c.sy + sh / 2}H${cx - 4}`} class="thin" />
     <Chip x={x + 16} y={c.sy} w={sw} h={sh} pins={gap >= 10 ? 'tb' : ''} pitch={7} len={4} mark={false} label={c.icon ? undefined : c.name} labelMax={13} />
-    {c.icon && <Icon name={c.icon} cx={x + 16 + sw / 2} cy={c.sy + sh / 2} size={sh * 0.65} />}
+    {c.icon && !c.href && <Icon name={c.icon} cx={x + 16 + sw / 2} cy={c.sy + sh / 2} size={sh * 0.65} />}
   </>)}
   <EdgeConnector x={x} y={y + 16} len={h - 32} d={8} side="l" key={(h - 32) * 0.3} pitch={5} snug />
   <Socket x={x - 14} y={y + 12} w={8} h={h - 24} />
 </Probe>
+{mailTo && (
+  <a href={mailTo} class="repo" data-of="u5" aria-label={`Email ${email}`}>
+    <rect x={cx + cw / 2 - mail / 2 - 4} y={cy + ch / 2 - 8 - mail / 2 - 4} width={mail + 8} height={mail + 8} class="fill" />
+    <Icon name="gmail" cx={cx + cw / 2} cy={cy + ch / 2 - 8} size={mail} />
+  </a>
+)}
+{chips.filter((c) => c.href && c.icon).map((c) => (
+  <a href={c.href} target="_blank" rel="noopener" class="repo" data-of="u5" aria-label={`${c.title} profile (opens in a new tab)`}>
+    <rect x={x + 16} y={c.sy} width={sw} height={sh} class="fill" />
+    <Icon name={c.icon!} cx={x + 16 + sw / 2} cy={c.sy + sh / 2} size={sh * 0.65} />
+  </a>
+))}

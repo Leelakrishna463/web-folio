@@ -1,0 +1,25 @@
+---
+// The GPU as the real part: a BGA package (no leads; its balls are underneath), a ring of decoupling capacitors on the
+// substrate, and the die at its centre, softly lit, lettered GPU / LEE-RENDER. Its buses leave from the package edges.
+// Drawn small (the Overview), the die has room for GPU only and the ring thins to four capacitors a side.
+import Lines from '../svg/Lines.astro';
+interface Props { x: number; y: number; s: number }
+const { x, y, s } = Astro.props;
+const die = s * 0.5, dx = x + (s - die) / 2, dy = y + (s - die) / 2, small = s < 120;
+// capacitors set off the die, long sides along its edge, sized to their spacing so they never touch
+const n = small ? 4 : 6, gap = s * 0.06, step = die / n, cl = Math.min(Math.max(5, s * 0.045), step * 0.62), cw = cl * 0.5;
+const caps = Array.from({ length: n }, (_, i) => step * (i + 0.5)).flatMap((t) => [
+  { x: dx + t - cl / 2, y: dy - gap - cw, w: cl, h: cw }, { x: dx + t - cl / 2, y: dy + die + gap, w: cl, h: cw },
+  { x: dx - gap - cw, y: dy + t - cl / 2, w: cw, h: cl }, { x: dx + die + gap, y: dy + t - cl / 2, w: cw, h: cl },
+]);
+const rows: [string, number, string, number?][] = small
+  ? [['GPU', die * 0.3, 'lt']]
+  : [['GPU', die * 0.26, 'lt', die * 0.02], ['LEE-RENDER', Math.max(11, die * 0.11), 'lab']];
+---
+<g class="mark">
+  <rect x={x} y={y} width={s} height={s} class="body" />
+  <circle cx={x + s * 0.05} cy={y + s * 0.05} r={Math.max(1.8, s * 0.012)} class="ink in" />
+  {caps.map((c) => <rect x={c.x} y={c.y} width={c.w} height={c.h} class="thin cap" />)}
+  <rect x={dx} y={dy} width={die} height={die} class="paper die" />
+  <Lines x={x + s / 2} y={small ? dy + die / 2 : dy + die / 2 - die * 0.09} rows={rows} lh={1.2} />
+</g>

@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) runs check → unit → e2e → build → Lighth
 | `src/components/parts/` | Page parts: Cpu, Dimm, RoleChip, VramChip, NicCard, and `board/` (Overview's small parts). |
 | `src/components/layout/` | Base, Header, Intro, Stage, Details (per-part `<template>`s + screen-reader list), DetailPanel. |
 | `src/scripts/` | Client runtime, ~9 KB gz: probe, pane (details pane), panel (phone), blips, tour, copy; booted by `figure.ts`. |
-| `src/pages/` | `/`, `/experience`, `/skills`, `/about`, `/projects`, `/contact` (the nav's page order). |
+| `src/pages/` | `/`, `/about`, `/experience`, `/projects`, `/skills`, `/contact` (the nav's page order). |
 | `tests/` | `unit/` (Vitest), `e2e/` (Playwright), `fixtures/` (test-only `/fixture` page, injected when `LEE_FIXTURES=1`). |
 | `design/` | The approved static design pages (`lee-*.html` + `ds/`). **Visual reference only**; the site is built in `src/`. |
 | `docs/superpowers/` | Specs and implementation plans. |
