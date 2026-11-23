@@ -42,9 +42,10 @@ const drive = `M${X0} ${Y0}H${X1}V${Y1}H${X0}V${MY + RR}A${RR} ${RR} 0 0 0 ${X0}
 // the connector's lanes run on into the CPU, one every 11 units down the edge; none at the M-key notch (centred at MY - 39)
 const LANES = Array.from({ length: Math.floor((Y1 - Y0 - 40) / 11) + 1 }, (_, i) => Y0 + 20 + i * 11).filter((y) => Math.abs(y - (MY - 39)) > 16);
 const CPU_X = X1 + 80;   // the CPU's ghost, just past the lanes
-// the drive's own wiring: three lanes across each gap, chip to neighbouring chip, level with the controller's middle
-// side pins (the NAND packages carry their pins top and bottom, so the lanes meet their bodies)
-const links = middlePins(CY, CHW, 8, 3);
+// the drive's own wiring: the Overview's 8-lane bus between neighbouring chips, level with the controller's middle side
+// pins (the NAND packages carry their pins top and bottom, so the lanes meet their bodies). Each lane carries its bit of
+// "LEE" toward the controller, and runs as one path under the middle chip, so a packet from the oldest chip carries on.
+const links = middlePins(CY, CHW, 8, 8);
 const HY = Y1 + 54, TY = HY + 58, TX = [...CX, CX[2] + CW];
 // the timing row names each role at a readable size, wrapping to two lines ("Software Engineering Intern / (client:
 // Cisco)") instead of shrinking; the band grows to hold the longest
@@ -82,15 +83,15 @@ const ny = (k: number) => NY0 + NTOP + k * (CH + NCG), nlinks = middlePins(NCX, 
         <EdgeConnector x={X1} y={Y0 + 10} len={Y1 - Y0 - 20} d={22} side="r" key={MY - 39 - Y0 - 10} pitch={9} />
         <Socket x={X1 + 14} y={Y0 + 4} w={18} h={Y1 - Y0 - 8} />
         <Screw x={X0} y={MY} />
-        <text x={CX[0]} y={Y1 - 9} font-size="12" class="num">M.2 2280 · NVMe · EXPERIENCE</text>
+        <text x={CX[0]} y={Y1 - 9} font-size="12" class="num silk">M.2 2280 · NVMe · EXPERIENCE</text>
         {LANES.map((y, i) => <>
           <Trace points={[[X1 + 32, y], [CPU_X - 10, y]]} blip={i % 2 ? undefined : { seed: (i * 7) % 10, inward: i % 4 === 2 }} />
           <path d={`M${CPU_X - 10} ${y}h12`} class="pin stub" />
         </>)}
         <!-- chip to chip: each gap lights with the roles whose data crosses it on the way to the controller -->
-        {links.map((y) => <>
-          <Net points={[[CX[0] + CW, y], [CX[1], y]]} keys={roles[0].id} square />
-          <Net points={[[CX[1] + CW, y], [CX[2] - 4, y]]} keys={`${roles[0].id} ${roles[1].id}`} square />
+        {links.map((y, k) => <>
+          <Net points={[[CX[2] - 4, y], [CX[0] + CW, y]]} keys={`${roles[0].id} ${roles[2].id}`} square lane={k} />
+          <Net points={[[CX[2] - 4, y], [CX[1] + CW, y]]} keys={roles[1].id} square lane={k} class="over" />
         </>)}
         {roles.map((r, i) => <RoleChip role={r} lit={litOf(i)} x={CX[i]} y={CY} w={CW} grid={grid} />)}
         <!-- the timing diagram, aligned to the chips: one data-valid segment per role, then the year ruler -->

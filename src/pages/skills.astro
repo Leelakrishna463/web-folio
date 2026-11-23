@@ -1,6 +1,6 @@
 ---
 // Skills: four RAM sticks, one skill group each, every skill its own chip (icon, name, level). Port of
-// design/lee-ram.html, grown to seven chip sites per stick.
+// design/lee-ram.html; each stick's chips share its whole width.
 import Base from '../components/layout/Base.astro';
 import Stage from '../components/layout/Stage.astro';
 import Intro from '../components/layout/Intro.astro';
@@ -14,6 +14,7 @@ import { iconFor } from '../lib/icons';
 import { getResource } from '../lib/api';
 import type { Detail } from '../lib/detail';
 import { levelName } from '../lib/level';
+import { narrowHeight } from '../lib/dimm';
 
 const [profile, skills] = await Promise.all([getResource('profile'), getResource('skills')]);
 const loadNames = skills.loadLegend as Record<1 | 2 | 3, string>;
@@ -31,8 +32,10 @@ const lanes = skills.modules.flatMap((_, gi) => [0, 1, 2, 3, 4, 5].map((b) => {
   const [sx, sy] = port(gi), y = sy + (b - 2.5) * 5;
   return { pts: [[sx, y], [CPU_X - 10, y]] as [number, number][], seed: (gi * 3 + b * 7) % 10, inward: b % 2 === 1, y };
 }));
-// narrow: each stick two rows of chips, so it is taller
-const NARROW = { x: 10, w: 320, h: 184, at: (i: number) => 24 + i * 227 };
+// narrow: a stick is as tall as its rows of chips, one or two
+const NARROW = { x: 10, w: 320, h: (i: number) => narrowHeight(skills.modules[i].chips.length),
+  at: (i: number) => 24 + skills.modules.slice(0, i).reduce((sum, m) => sum + narrowHeight(m.chips.length) + 43, 0) };
+const narrowEnd = NARROW.at(skills.modules.length - 1) + NARROW.h(skills.modules.length - 1) + 31;
 ---
 <Base title={`${profile.name}'s skills · memory organization`} glowAt="58% 52%" current="skills" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s skills, drawn as four memory modules: every chip is a skill.`}>
@@ -47,7 +50,7 @@ const NARROW = { x: 10, w: 320, h: 184, at: (i: number) => 24 + i * 227 };
       <p class="hint">Hover, tab or tap a chip to read it.</p>
     </Intro>
     <Figure label={`Four memory modules in their slots, wired to ${profile.name}'s CPU. Each chip is one skill: its logo, its name and its level.`}
-            wide={[1000, 780]} narrow={[360, 920]} tour={details.map((d) => d.key)}>
+            wide={[1000, 780]} narrow={[360, narrowEnd]} tour={details.map((d) => d.key)}>
       <Fragment slot="wide">
         <Ghost kind="cpu" x={CPU_X} y={110} w={600} h={600} />
         <Ghost kind="nic" x={CPU_X + 20} y={-20} w={260} h={112} />
@@ -61,10 +64,10 @@ const NARROW = { x: 10, w: 320, h: 184, at: (i: number) => 24 + i * 227 };
       </Fragment>
       <Fragment slot="narrow">
         {skills.modules.map((_, i) => [0, 1, 2].map((j) => {
-          const y = NARROW.at(i) + NARROW.h + 14 - 3 + j * 3;
+          const y = NARROW.at(i) + NARROW.h(i) + 14 - 3 + j * 3;
           return <path d={`M${NARROW.x + NARROW.w + 10} ${y}h40`} class="trace" />;
         }))}
-        {skills.modules.map((m, i) => <Dimm module={m} index={i} x={NARROW.x} y={NARROW.at(i)} w={NARROW.w} h={NARROW.h} big={false} loadNames={loadNames} />)}
+        {skills.modules.map((m, i) => <Dimm module={m} index={i} x={NARROW.x} y={NARROW.at(i)} w={NARROW.w} h={NARROW.h(i)} big={false} loadNames={loadNames} />)}
       </Fragment>
       <Details items={details} label="Skills" />
       <IconDefs names={icons} />

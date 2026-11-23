@@ -63,10 +63,11 @@ svg .die { fill: color-mix(in oklab, var(--neon) 8%, var(--paper)); filter: drop
 svg .mark text { animation: on 1.1s ease-out 1s both; }
 svg .mark .lt { fill: var(--hot); }
 @keyframes on { 0% { opacity: .15; } 40% { opacity: .9; } 50% { opacity: .4; } 100% { opacity: 1; } }
-/* always lit: the Overview's CPU, solid amber */
-svg .lit .body { fill: var(--ink); }
-svg .lit .lt, svg .lit .mk, svg .lit text.in, svg .lit .lab.in, svg .lit .ink.in { fill: var(--ground); }
-svg .lit .thin.in { stroke: var(--ground); }
+/* always lit: the Overview's CPU, a normal dark chip whose outline keeps a soft glow */
+svg .lit .body { filter: drop-shadow(0 0 7px color-mix(in oklab, var(--neon) 40%, transparent)); }
+/* lettering inside a part takes --part-text (.lt in the list lifts this over the lit-part lettering rules above).
+   .silk: a label printed on a part but drawn outside its probe group */
+svg :is(.pr, .mark) :is(text, tspan, .lt), svg text.silk { fill: var(--part-text); }
 
 /* ---- probe-able parts: a probed part lifts with a glow and keeps its own colours ---- */
 svg .pr { cursor: pointer; outline: none; transition: filter .2s ease-out; pointer-events: bounding-box; }   /* the whole part is the target, gaps included */

@@ -15,6 +15,11 @@ export const vramHeight = (lines: number) => VROWS.body + (lines - 1) * VC.LH + 
 
 /** a project's repo, when it is a real address (never a [bracketed] placeholder) */
 export const repoOf = (p: Project) => (p.repo?.startsWith('http') ? p.repo : undefined);
-/** the GitHub icon at the end of a chip's name row: its size and centre */
-export const ICON = 24;
-export const iconAt = (x: number, y: number, w: number) => ({ cx: x + w - VC.PAD - ICON / 2, cy: y + VROWS.name - 7 });
+/** the GitHub icon at the end of a chip's name row, as large as fits between the stack line and the result: size, centre */
+export const ICON = 36;
+export const iconAt = (x: number, y: number, w: number) => ({ cx: x + w - VC.PAD - ICON / 2, cy: y + VROWS.name - 6 });
+
+/** the wide card's chips stand in a row, each lettered down its centre line: icon, name, stack, rule, result */
+export const COL = { icon: 34, name: 76, stack: 97, rule: 110, body: 134 } as const;
+export const columnLines = (p: Project, room: number) => clip(wrap(p.result, Math.floor(room / (VC.BODY * VC.BODY_EM))), 5);
+export const columnHeight = (lines: number) => COL.body + (lines - 1) * VC.LH + 20;

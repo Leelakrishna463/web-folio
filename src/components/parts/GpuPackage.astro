@@ -5,7 +5,7 @@
 import Lines from '../svg/Lines.astro';
 interface Props { x: number; y: number; s: number }
 const { x, y, s } = Astro.props;
-const die = s * 0.5, dx = x + (s - die) / 2, dy = y + (s - die) / 2, small = s < 120;
+const small = s < 120, die = s * (small ? 0.62 : 0.5), dx = x + (s - die) / 2, dy = y + (s - die) / 2;   // small: a larger die, so GPU stays legible
 // capacitors set off the die, long sides along its edge, sized to their spacing so they never touch
 const n = small ? 4 : 6, gap = s * 0.06, step = die / n, cl = Math.min(Math.max(5, s * 0.045), step * 0.62), cw = cl * 0.5;
 const caps = Array.from({ length: n }, (_, i) => step * (i + 0.5)).flatMap((t) => [

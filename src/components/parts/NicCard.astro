@@ -39,7 +39,7 @@ const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = 712, NC = { x: 50, y: 72, w: 230, h: 
 {mode === 'wide' ? <>
   <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} class="paper pcb" />
   <circle cx={X1 - 18} cy={Y0 + 18} r="6" class="paper" />
-  <text x={X0 + 200} y={Y0 + 22} font-size="10.5" class="num">LEE-NIC · 4 × 2.5 GbE</text>
+  <text x={X0 + 200} y={Y0 + 22} font-size="10.5" class="num silk">LEE-NIC · 4 × 2.5 GbE</text>
   {jacks.map(({ jy }) => <Net points={[[X0 + 112, jy + 33], [X0 + 146, jy + 33]]} keys="ports" square />)}
   {jacks.map(({ k, jy }) => { const ey = C.y + 40 + k * 46, lane = X0 + 246 + (k < 2 ? k : 3 - k) * 10;
     return <Net points={[[X0 + 228, jy + 33], [lane, jy + 33], [lane, ey], [C.x - 6, ey]] as Pt[]} keys="ports" r={6} />; })}

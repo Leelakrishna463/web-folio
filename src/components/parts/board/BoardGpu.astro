@@ -8,27 +8,29 @@ import Probe from '../../svg/Probe.astro';
 import Chip from '../../svg/Chip.astro';
 import Icon from '../../svg/Icon.astro';
 import GpuPackage from '../GpuPackage.astro';
+import Trace from '../../svg/Trace.astro';
 import { bundle } from '../../../lib/geom/bundle';
+import { fit } from '../../../lib/text';
 import EdgeConnector from '../../svg/EdgeConnector.astro';
 import Socket from '../../svg/Socket.astro';
-import { d } from '../../../lib/geom/path';
 import type { Pt } from '../../../lib/geom/path';
 interface Project { name: string; repo?: string }
 interface Props { x: number; y: number; w: number; h: number; projects: Project[]; label: string }
 const { x, y, w, h, projects, label } = Astro.props;
 const fx0 = x + w * 0.38, fx1 = x + w - 12;
-// the GPU package, as on the Projects page, centred on the middle chip; each chip's 3-lane bus leaves the centre of the
-// GPU side that faces it (top, right, bottom) with 45° cuts, so none crosses another
-// sized so its top and bottom edges sit 9 clear of the outer chips' centre lines, where those buses turn (at most 72)
-const vh = (h - 24 - 12) / 3, gh = Math.min(26, vh * 0.7), rise = h / 2 - 12 - vh / 2;
-const ds = Math.min(72, Math.floor(2 * (rise - 9))), dx = x + 22, dy = y + h / 2 - ds / 2;
-const vx = dx + ds + 28, vw = x + w - 14 - vx;
+// the memory chips in a row along the top, the GPU centred below them. Each chip's bus is four parallel lanes, 4 apart,
+// from the centre of a GPU side: the outer two run out, turn with a 45° cut and rise into their chips, the middle one
+// rises straight, so none crosses another
+const pad = 10, gap = 7, n = projects.length, cw = (w - 2 * pad - (n - 1) * gap) / n;
+const rh = Math.round(h * 0.34), ry = y + 12, rb = ry + rh, is = Math.min(24, rh * 0.42);
+const nameSize = Math.min(...projects.map((p) => fit(p.name, cw - 16, 13, 0.56)));   // one size for all three names
+const ds = Math.round(h * 0.375), gx = x + w / 2 - ds / 2, gy = y + h - 10 - ds, gm = gy + ds / 2;
 const chips = projects.map((p, i) => {
-  const vy = y + 12 + i * (vh + 6), cy = vy + vh / 2, cx = dx + ds / 2;
-  const route: Pt[] = i === 0 ? [[cx, dy], [cx, cy], [vx, cy]]
-    : i === projects.length - 1 ? [[cx, dy + ds], [cx, cy], [vx, cy]]
-    : [[dx + ds, cy], [vx, cy]];
-  return { ...p, vy, lanes: bundle(route, [-4, 0, 4], 4) };
+  const cx = x + pad + i * (cw + gap), mx = cx + cw / 2;
+  const route: Pt[] = i === 0 ? [[gx, gm], [mx, gm], [mx, rb]]
+    : i === n - 1 ? [[gx + ds, gm], [mx, gm], [mx, rb]]
+    : [[mx, gy], [mx, rb]];
+  return { ...p, cx, mx, lanes: bundle(route, [-6, -2, 2, 6], 7) };
 });
 ---
 <Probe key="u4" label={label} href="/projects">
@@ -36,13 +38,17 @@ const chips = projects.map((p, i) => {
   <rect x={x} y={y} width={w} height={h} class="paper pcb" />
   <EdgeConnector x={fx0} y={y + h} len={fx1 - fx0} d={8} side="b" key={22} pitch={5} snug />
   <Socket x={fx0 - 4} y={y + h + 6} w={fx1 - fx0 + 8} h={8} />
-  {chips.map((c) => c.lanes.map((pts) => <path d={d(pts)} class="thin" />))}
-  <GpuPackage x={dx} y={dy} s={ds} />
-  {chips.map((c) => <Chip x={vx} y={c.vy} w={vw} h={vh} mark={false} label={c.name} labelMax={13} />)}
+  {chips.map((c) => c.lanes.map((pts) => <Trace points={pts} />))}
+  <GpuPackage x={gx} y={gy} s={ds} />
+  {chips.map((c) => (
+    <Chip x={c.cx} y={ry} w={cw} h={rh} mark={false}>
+      <text x={c.mx} y={c.repo ? ry + rh * 0.78 : ry + rh / 2} font-size={nameSize} text-anchor="middle" dominant-baseline="central" class="lt">{c.name}</text>
+    </Chip>
+  ))}
 </Probe>
 {chips.filter((c) => c.repo).map((c) => (
   <a href={c.repo} target="_blank" rel="noopener" class="repo" data-of="u4" aria-label={`${c.name}: the code on GitHub`}>
-    <rect x={vx + vw - gh - 10} y={c.vy + 2} width={gh + 8} height={vh - 4} class="fill" />
-    <Icon name="github" cx={vx + vw - 6 - gh / 2} cy={c.vy + vh / 2} size={gh} />
+    <rect x={c.mx - is / 2 - 6} y={ry + 2} width={is + 12} height={rh * 0.62} class="fill" />
+    <Icon name="github" cx={c.mx} cy={ry + rh * 0.36} size={is} />
   </a>
 ))}

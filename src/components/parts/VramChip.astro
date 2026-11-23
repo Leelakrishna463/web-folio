@@ -4,19 +4,27 @@
 // A project with a repo leaves the end of its name row to the GitHub link the page draws over it.
 import Chip from '../svg/Chip.astro';
 import { fit } from '../../lib/text';
-import { resultLines, repoOf, vramHeight, ICON, VC, VROWS } from '../../lib/vram-chip';
+import { columnHeight, columnLines, resultLines, repoOf, vramHeight, COL, ICON, VC, VROWS } from '../../lib/vram-chip';
 import type { Project } from '../../lib/schema';
-// h: the height every chip on the card shares (the longest result's); without it, the chip fits its own
-interface Props { project: Project; index: number; x: number; y: number; w: number; h?: number; narrow?: boolean }
-const { project: p, index, x, y, w, narrow = false } = Astro.props;
+// h: the height every chip on the card shares (the longest result's); without it, the chip fits its own.
+// column: the wide card's chips, in a row: everything centred under the GitHub link the page draws at the top.
+interface Props { project: Project; index: number; x: number; y: number; w: number; h?: number; narrow?: boolean; column?: boolean }
+const { project: p, index, x, y, w, narrow = false, column = false } = Astro.props;
 const stack = p.stack.join(' · ').toUpperCase(), room = w - 2 * VC.PAD, tx = x + VC.PAD;
-const lines = resultLines(p, room), nameRoom = repoOf(p) ? room - ICON - 12 : room;
-const h = Math.max(Astro.props.h ?? 0, vramHeight(lines.length));
+const lines = column ? columnLines(p, room) : resultLines(p, room), nameRoom = repoOf(p) ? room - ICON - 12 : room;
+const h = Math.max(Astro.props.h ?? 0, column ? columnHeight(lines.length) : vramHeight(lines.length)), mx = x + w / 2;
 ---
 <Chip x={x} y={y} w={w} h={h} pins="tb" pitch={8} len={4} lit={2}
       probe={{ key: p.id, label: `${p.name}. Problem: ${p.problem}. What I did: ${p.fix}. Result: ${p.result}` }}>
-  <text x={tx} y={y + VROWS.label} font-size={VC.LABEL} class="lab in">VRAM_0{index + 1}</text>
-  <text x={x + w - VC.PAD} y={y + VROWS.label} font-size={fit(stack, room - 72, VC.LABEL, 0.46)} text-anchor="end" class="lab in">{stack}</text>
-  <text x={tx} y={y + VROWS.name} font-size={fit(p.name, nameRoom, narrow ? VC.NAME_NARROW : VC.NAME, 0.55)} class="lt">{p.name}</text>
-  {lines.map((l, i) => <text x={tx} y={y + VROWS.body + i * VC.LH} font-size={VC.BODY} class="mk">{l}</text>)}
+  {column ? <>
+    <text x={mx} y={y + COL.name} font-size={fit(p.name, room, VC.NAME, 0.55)} text-anchor="middle" class="lt">{p.name}</text>
+    <text x={mx} y={y + COL.stack} font-size={fit(stack, room, VC.LABEL, 0.46)} text-anchor="middle" class="lab in">{stack}</text>
+    <path d={`M${tx} ${y + COL.rule}H${x + w - VC.PAD}`} class="thin in" />
+    {lines.map((l, i) => <text x={mx} y={y + COL.body + i * VC.LH} font-size={VC.BODY} text-anchor="middle" class="mk">{l}</text>)}
+  </> : <>
+    <text x={tx} y={y + VROWS.label} font-size={VC.LABEL} class="lab in">VRAM_0{index + 1}</text>
+    <text x={x + w - VC.PAD} y={y + VROWS.label} font-size={fit(stack, room - 72, VC.LABEL, 0.46)} text-anchor="end" class="lab in">{stack}</text>
+    <text x={tx} y={y + VROWS.name} font-size={fit(p.name, nameRoom, narrow ? VC.NAME_NARROW : VC.NAME, 0.55)} class="lt">{p.name}</text>
+    {lines.map((l, i) => <text x={tx} y={y + VROWS.body + i * VC.LH} font-size={VC.BODY} class="mk">{l}</text>)}
+  </>}
 </Chip>

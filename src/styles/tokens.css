@@ -19,6 +19,7 @@
   --red: color-mix(in oklab, var(--neon) 40%, #fff);        /* hot amber: probed leads, cords, the band */
   --hot: color-mix(in oklab, var(--neon) 35%, #fff);        /* lettering on a lit part */
   --carrier: color-mix(in oklab, var(--neon) 78%, var(--ground));   /* a lit net, under its packets */
+  --part-text: #ffb547;                                        /* lettering inside a part */
   --ok: #4fe08a;                                            /* on/ok LEDs only */
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --gut: clamp(16px, 4.4vw, 64px);

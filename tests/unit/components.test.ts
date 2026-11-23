@@ -208,10 +208,14 @@ describe('Dimm', () => {
       expect(count(html, /<rect[^>]*class="thin in"/g)).toBe(3);
     });
 
-    it('a short stick draws bare footprints for its unused sites, not parts', async () => {
+    it('a short stick\'s chips share its whole width, with no empty sites', async () => {
       const html = await render(three, b);
       expect(count(html, /tabindex="0"/g)).toBe(3);
-      expect(count(html, /class="dash"/g)).toBe(4);
+      expect(count(html, /class="dash"/g)).toBe(0);
+      const bodies = [...html.matchAll(/<rect x="([\d.]+)"[^>]*width="([\d.]+)"[^>]*class="body"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const pad = b.big ? 16 : 8;
+      expect(bodies[0][0]).toBeCloseTo(pad);
+      expect(bodies[2][0] + bodies[2][1]).toBeCloseTo(b.w - pad);
     });
   });
 });

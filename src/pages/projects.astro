@@ -14,7 +14,8 @@ import Socket from '../components/svg/Socket.astro';
 import VramChip from '../components/parts/VramChip.astro';
 import GpuPackage from '../components/parts/GpuPackage.astro';
 import { bundle } from '../lib/geom/bundle';
-import { iconAt, repoOf, resultLines, vramHeight, ICON, VC } from '../lib/vram-chip';
+import { fingers } from '../lib/geom/edge';
+import { columnHeight, columnLines, iconAt, repoOf, resultLines, vramHeight, COL, ICON, VC } from '../lib/vram-chip';
 import Icon from '../components/svg/Icon.astro';
 import IconDefs from '../components/svg/IconDefs.astro';
 import { getResource } from '../lib/api';
@@ -30,22 +31,29 @@ const details: Detail[] = list.map((p, i) => ({
 }));
 
 // ---- wide: the card lies flat, bracket on the left, x16 fingers along the bottom into its slot ----
-// The memory chips share one height, the longest result's; the card is sized around them, the GPU centred on its left.
-const X0 = 40, X1 = 800, VX = 360, VW = X1 - 20 - VX;
-const VH = Math.max(...list.map((p) => vramHeight(resultLines(p, VW - 2 * VC.PAD).length)));
-const Y0 = 110, vy = (i: number) => Y0 + 26 + i * (VH + 18), Y1 = vy(list.length - 1) + VH + 26, MID = (Y0 + Y1) / 2;
-const GS = 220, GX = 70, GY = MID - GS / 2;
-// each memory chip has its own 5-lane bus, 8 apart with 45° cuts, leaving the centre of the GPU side that faces it: the
-// top chip's from the top edge, the bottom chip's from the bottom edge (each turning once, toward its chip), and the
-// middle chip's straight off the right edge, so no bus crosses another
-const busX = GX + GS / 2, WIDE_LANES = [-16, -8, 0, 8, 16];
+// As on the Overview: the memory chips in a row along the top, the GPU on the card's centre line below them. The chips
+// share one height, the longest result's, and the card is sized around them.
+const X0 = 40, X1 = 800, CW = 234, CG = 14, VX = (i: number) => X0 + 15 + i * (CW + CG);   // 234: an even pin count, so a bus lands on pins
+const VH = Math.max(...list.map((p) => columnHeight(columnLines(p, CW - 2 * VC.PAD).length)));
+const Y0 = 110, VY = Y0 + 22, RB = VY + VH, GS = 156, GX = (X0 + X1) / 2 - GS / 2, GY = RB + 42, GM = GY + GS / 2, Y1 = GY + GS + 34;
+// each chip has its own bus, the Overview's parallel lanes, 8 of them 8 apart so each lands on a pin, from the centre of a
+// GPU side: the outer two run out, turn with a 45° cut and rise into their chips, the middle one rises straight. Each lane
+// carries its bit of "LEE".
+const WIDE_LANES = Array.from({ length: 8 }, (_, k) => (k - 3.5) * 8);
 const buses = list.map((p, i) => {
-  const cy = vy(i) + VH / 2;
-  const route: Pt[] = i === 0 ? [[busX, GY], [busX, cy], [VX, cy]]
-    : i === list.length - 1 ? [[busX, GY + GS], [busX, cy], [VX, cy]]
-    : [[GX + GS, cy], [VX, cy]];
-  return { key: p.id, lanes: bundle(route, WIDE_LANES, 10) };
+  const mx = VX(i) + CW / 2, end = RB + 4;
+  const route: Pt[] = i === 0 ? [[GX, GM], [mx, GM], [mx, end]]
+    : i === list.length - 1 ? [[GX + GS, GM], [mx, GM], [mx, end]]
+    : [[mx, GY], [mx, end]];
+  // drawn from the chip back to the GPU: a lit lane runs toward its start, so the packets flow out of the GPU into the chip
+  return { key: p.id, lanes: bundle(route, WIDE_LANES, 20).map((pts) => [...pts].reverse()) };
 });
+// the GPU's PCIe link: eight lanes straight down from the centre of its bottom edge, each onto its own gold finger. Drawn
+// from the finger back to the GPU, so a lit lane's packets flow out of the GPU to the connector.
+const EDGE = { x: 256, y: Y1, len: 508, d: 24, side: 'b' as const, key: 70, pitch: 9, snug: true };
+const edgeX = fingers(EDGE).fingers.map((f) => f.x + f.w / 2), edgeAt = edgeX.findIndex((fx) => fx > GX + GS / 2) - 4;
+const allKeys = list.map((p) => p.id).join(' ');
+const hostLanes = edgeX.slice(edgeAt, edgeAt + 8).map((fx) => [[fx, Y1 + 3], [fx, GY + GS]] as Pt[]);
 // the fingers' lanes drop out of the slot and run on into the CPU, the rightmost turning first so none cross
 const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
   const lx = 750 - k * 24, turn = Y1 + 44 + k * 12;
@@ -56,14 +64,19 @@ const slots = [0, 1, 2, 3].map((k) => Y0 + 24 + k * ((Y1 - Y0 - 96) / 3));   // 
 const NX0 = 20, NX1 = 330, NY0 = 30, NCX = 52, NCW = 256, CY0 = 250;
 const CH = Math.max(...list.map((p) => vramHeight(resultLines(p, NCW - 2 * VC.PAD).length)));
 const nvy = (i: number) => CY0 + i * (CH + 24), NY1 = nvy(list.length - 1) + CH + 30;
-const NG = { x: NCX + NCW / 2 - 75, y: 60, s: 150 }, NGM = NG.y + NG.s / 2;
+const NG = { x: NCX + NCW / 2 - 75, y: 74, s: 150 }, NGM = NG.y + NG.s / 2;
+// the PCIe link on the upright card: three lanes up from the GPU's top edge, turning once onto the first gold fingers
+const NEDGE = { x: NX1, y: NY0 + 16, len: 288, d: 14, side: 'r' as const, key: 110, pitch: 7, snug: true };
+const nEdgeY = fingers(NEDGE).fingers[1], nHostY = nEdgeY.y + nEdgeY.h / 2;
+const narrowHost = bundle([[NG.x + NG.s / 2, NG.y], [NG.x + NG.s / 2, nHostY], [NX1 + 3, nHostY]], [-7, 0, 7], 6);
 // a project with a real repo gets a GitHub icon at the end of its name row, a link of its own drawn after the chip (so a
 // link never sits inside the chip's probe); data-of keeps the chip lit while the icon is pointed at (scripts/probe.ts)
 const repos = (x: number, w: number, y: (i: number) => number) => list.flatMap((p, i) => {
   const href = repoOf(p);
   return href ? [{ href, key: p.id, label: `${p.name}: the code on GitHub`, ...iconAt(x, y(i), w) }] : [];
 });
-const wideRepos = repos(VX, VW, vy), narrowRepos = repos(NCX, NCW, nvy);
+const wideRepos = list.flatMap((p, i) => { const href = repoOf(p); return href ? [{ href, key: p.id, label: `${p.name}: the code on GitHub`, cx: VX(i) + CW / 2, cy: VY + COL.icon }] : []; });
+const narrowRepos = repos(NCX, NCW, nvy);
 // three lanes a bus, each leaving the centre of its own GPU side: the first chip's straight down off the bottom edge,
 // the second's off the left edge and down the left margin, the third's off the right edge and down the right margin
 const narrowBuses = list.map((p, i) => {
@@ -93,16 +106,17 @@ const narrowBuses = list.map((p, i) => {
         {slots.map((sy) => <rect x={X0 - 12} y={sy} width="8" height="48" class="thin" />)}
         <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} class="paper pcb" />
         <rect x={X1 - 90} y={Y0 - 10} width="70" height="10" class="body" />
-        <EdgeConnector x={256} y={Y1} len={508} d={24} side="b" key={70} pitch={9} snug />
+        <EdgeConnector {...EDGE} />
         <Socket x={248} y={Y1 + 15} w={524} h={17} />
-        <text x={X0 + 18} y={Y0 + 26} font-size="12" class="num">PCIE X16 · CIRCUIT SIDE · PROJECTS</text>
+        <text x={X0 + 18} y={Y1 - 14} font-size="12" class="num silk">PCIE X16 · CIRCUIT SIDE · PROJECTS</text>
         {lanes.map((l) => <>
           <Trace points={l.pts} blip={{ seed: l.seed, inward: l.inward }} />
           <path d={`M840 ${l.y}h12`} class="pin stub" />
         </>)}
-        {buses.map((b) => b.lanes.map((pts) => <Net points={pts} keys={b.key} square />))}
+        {buses.map((b) => b.lanes.map((pts, k) => <Net points={pts} keys={b.key} square lane={k} />))}
+        {hostLanes.map((pts, k) => <Net points={pts} keys={allKeys} square lane={k} />)}
         <GpuPackage x={GX} y={GY} s={GS} />
-        {list.map((p, i) => <VramChip project={p} index={i} x={VX} y={vy(i)} w={VW} h={VH} />)}
+        {list.map((p, i) => <VramChip project={p} index={i} x={VX(i)} y={VY} w={CW} h={VH} column />)}
         {wideRepos.map((r) => (
           <a href={r.href} target="_blank" rel="noopener" class="repo" data-of={r.key} aria-label={r.label}>
             <rect x={r.cx - ICON / 2 - 4} y={r.cy - ICON / 2 - 4} width={ICON + 8} height={ICON + 8} class="fill" />
@@ -112,9 +126,10 @@ const narrowBuses = list.map((p, i) => {
       </Fragment>
       <Fragment slot="narrow">
         <rect x={NX0} y={NY0} width={NX1 - NX0} height={NY1 - NY0} class="paper pcb" />
-        <EdgeConnector x={NX1} y={NY0 + 16} len={288} d={14} side="r" key={110} pitch={7} snug />
+        <EdgeConnector {...NEDGE} />
         <Socket x={NX1 + 9} y={NY0 + 8} w={13} h={304} />
         {narrowBuses.map((b) => b.lanes.map((pts) => <Net points={pts} keys={b.key} square />))}
+        {narrowHost.map((pts) => <Net points={pts} keys={allKeys} square />)}
         <GpuPackage x={NG.x} y={NG.y} s={NG.s} />
         {list.map((p, i) => <VramChip project={p} index={i} x={NCX} y={nvy(i)} w={NCW} h={CH} narrow />)}
         {narrowRepos.map((r) => (
