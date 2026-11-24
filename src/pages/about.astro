@@ -36,12 +36,9 @@ const stack = profile.coreStack.slice(0, 3).map((s) => s.toUpperCase());
 <Base title={`About ${profile.name} · ${profile.role}`} glowAt="64% 56%" current="about" resumeUrl={profile.resumeUrl}
       description={`About ${profile.name}, a ${profile.role.toLowerCase()} in ${profile.city} (${profile.coreStack.slice(0, 3).join(', ')}), drawn as a CPU: hover a pin to read it.`}>
   <Stage>
-    <Intro heading={profile.name} role={`${profile.role} · ${profile.city}`} lede={profile.summary}>
-      <ul class="quick">
-        <li>{profile.years} years in backend engineering</li>
-        <li>{profile.coreStack.join(' · ')}</li>
-        <li>{profile.status.text} · {profile.timezone}</li>
-      </ul>
+    <Intro heading={about.intro.heading} lede={about.intro.lede} wide>
+      <!-- the page's own intro (about.json), separate from the Overview's summary -->
+      <ul class="quick">{about.intro.points.map((p) => <li>{p}</li>)}</ul>
       <div class="actions">
         <a class="btn solid" href="/contact">Email</a>
         <a class="btn" href={profile.resumeUrl} target="_blank" rel="noopener">Résumé PDF</a>

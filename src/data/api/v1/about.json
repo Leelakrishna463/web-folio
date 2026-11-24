@@ -1,4 +1,9 @@
 {
+  "intro": {
+    "heading": "Hello there!",
+    "lede": "I'm Leelakrishna (Lee) Thiyagarajan, a software engineer from Bengaluru who loves designing systems that perform at scale. I'm also a keen competitive programmer.",
+    "points": ["5 years in backend engineering", "Python · Django · PostgreSQL · Redis", "Open to senior backend roles · IST (UTC+5:30)"]
+  },
   "pins": [
     {"id": "python", "label": "PYTHON", "name": "Python", "type": "I/O", "lines": ["Core language.", "Expert; used daily with Django."]},
     {"id": "postgresql", "label": "POSTGRESQL", "name": "PostgreSQL", "type": "I/O", "lines": ["Relational database I work with comfortably.", "Day to day, I work in MongoDB."]},

@@ -4,8 +4,9 @@
 // adds) until a part is hovered, focused or cycled to; then that part's details take its place (scripts/pane.ts).
 // Elsewhere the intro simply reads in full. The `status` slot sits right under the heading (the Overview's Active badge).
 // The heading block fits its content, so the pane starts right under it on every page.
-interface Props { heading: string; role?: string; lede?: string }
-const { heading, role, lede } = Astro.props;
+// wide: a longer lede (the About page's two sentences) takes the column's full measure, level with the list beneath it
+interface Props { heading: string; role?: string; lede?: string; wide?: boolean }
+const { heading, role, lede, wide = false } = Astro.props;
 ---
 <section class="intro" aria-labelledby="page-heading">
   <div class="intro-top">
@@ -16,7 +17,7 @@ const { heading, role, lede } = Astro.props;
   </div>
   <div class="pane" data-pane data-page="intro">
     <div class="pg pg-intro on" data-pane-intro>
-      {lede && <p class="lede">{lede}</p>}
+      {lede && <p class:list={['lede', { wide }]}>{lede}</p>}
       <slot />
     </div>
     <div class="pg pg-part" data-pane-part aria-hidden="true"></div>

@@ -30,6 +30,8 @@ export const profileSchema = z.object({
 export const ABOUT_PINS = ['python', 'postgresql', 'apis', 'email', 'resume', 'years', 'timezone'] as const;
 
 export const aboutSchema = z.object({
+  /** the About page's own intro: its greeting heading, paragraph and up to four short points, separate from the Overview's */
+  intro: z.object({ heading: text, lede: text, points: z.array(text).min(1).max(4) }),
   pins: z.array(z.object({
     id: z.enum(ABOUT_PINS),
     label: text,

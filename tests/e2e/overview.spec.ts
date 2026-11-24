@@ -26,9 +26,11 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide [data-key="u1"]')).toHaveClass(/\blit\b/);
   });
 
-  test('the cycle runs: intro first, then the CPU', async ({ page }) => {
+  test('no automatic cycle: the pane holds the intro until a part is hovered', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('svg.wide [data-key="u1"]')).toHaveClass(/\bon\b/, { timeout: 10000 });
+    await page.waitForTimeout(10000);   // longer than the 8 s a section page's tour waits before its first step
+    await expect(page.locator('[data-pane]')).toHaveAttribute('data-page', 'intro');
+    await page.locator('svg.wide [data-key="u1"]').hover();
     await expect(page.locator('[data-pane-part]')).toContainText('About me');
   });
 

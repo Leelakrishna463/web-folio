@@ -44,6 +44,7 @@ a:hover { color: var(--red); }
 .intro .role { margin: 12px 0 0; font: 600 clamp(16px, 1.4vw, 19px)/1.35 var(--font); color: var(--ink); }
 .intro .lede { margin: 22px 0 0; max-width: 32ch; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.55; text-wrap: pretty;
   color: color-mix(in oklab, var(--neon) 22%, #f1f1f1); }
+.intro .lede.wide { max-width: 40ch; }   /* a two-sentence lede: the column's measure, level with its list */
 .intro .more { margin: 14px 0 0; max-width: 36ch; font: 500 15px/1.5 var(--font); color: var(--ink-2); text-wrap: pretty; }
 /* availability, right under the name: an amber status LED, its ring pulsing slowly outward (green stays for the board's link LEDs) */
 .intro .status { display: inline-flex; align-items: center; gap: 10px; margin: 14px 0 0; padding: 8px 14px 8px 12px;

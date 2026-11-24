@@ -5,8 +5,8 @@ import about from '../../src/data/api/v1/about.json' with { type: 'json' };
 
 test('renders every fact from the API data', async ({ page }) => {
   await page.goto('/about');
-  await expect(page.locator('h1')).toHaveText(profile.name);
-  for (const s of [profile.summary, profile.timezone, profile.status.text]) await expect(page.locator('body')).toContainText(s);
+  await expect(page.locator('h1')).toHaveText(about.intro.heading);
+  for (const s of [about.intro.lede, ...about.intro.points]) await expect(page.locator('.intro')).toContainText(s);
   const chip = page.locator('svg[data-figure]:visible');
   for (const p of about.pins) await expect(chip).toContainText(p.label);
   for (const p of about.pins) for (const l of p.lines) await expect(page.locator('ul.sr')).toContainText(l);

@@ -26,7 +26,7 @@ function boot() {
       if (svg.dataset.figure !== 'wide') return;
       const keys = (fig.dataset.tour ?? '').split(' ').filter(Boolean);
       stops.push(initPane(probe, keys, document));
-      stops.push(initTour(probe, keys, fig));
+      if (fig.dataset.cycle !== 'off') stops.push(initTour(probe, keys, fig));   // the Overview does not cycle
     });
   });
 }

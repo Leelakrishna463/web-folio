@@ -22,8 +22,8 @@ import { rotate, type Pt } from '../lib/geom/path';
 import type { Detail } from '../lib/detail';
 import { levelName } from '../lib/level';
 
-const [profile, skills, experience, projects] = await Promise.all([
-  getResource('profile'), getResource('skills'), getResource('experience'), getResource('projects'),
+const [profile, skills, experience, projects, about] = await Promise.all([
+  getResource('profile'), getResource('skills'), getResource('experience'), getResource('projects'), getResource('about'),
 ]);
 const up = (s: string) => s.toUpperCase();
 const stack = profile.coreStack.slice(0, 3).join(', ');
@@ -52,7 +52,6 @@ const LABEL = {
 };
 
 const STICK = ['u2a', 'u2b', 'u2c', 'u2d'];
-const open = { act: 'Open the page' };
 const legend = skills.loadLegend as Record<1 | 2 | 3, string>;
 const sticks = skills.modules.map((m, i) => {
   const names = m.chips.map((c) => c.name);
@@ -61,21 +60,22 @@ const sticks = skills.modules.map((m, i) => {
     key: STICK[i], short: m.short, chips: names.map(up),
     label: `U2, RAM, ${m.group} module: ${names.join(', ')}. Opens Skills, page 5.`,
     detail: { key: STICK[i], title: m.group, tag: `U2 · DIMM ${m.id}`, meta: `One of ${skills.modules.length} skill modules`,
-      rows: [...levels, open] },
+      rows: [...levels] },
   };
 });
 // each part's page on the Overview: a short tour of what its section holds, in the nav's page order
 const span = (r: { from: string; to: string | null }) => { const a = year(r.from), b = r.to ? year(r.to) : 'now'; return a === b ? a : `${a}–${b}`; };
 const details: Detail[] = [
   { key: 'u1', title: 'About me', tag: 'U1 · CPU', meta: `${profile.fullName} · ${profile.city}`,
-    rows: [{ text: profile.summary }, { list: [`**${profile.years} years** building backend systems`, `Core stack: ${profile.coreStack.join(', ')}`] }, open] },
+    // a preview of the About page: its own paragraph and points (about.json), not the Overview's summary
+    rows: [{ text: about.intro.lede }, { list: about.intro.points }] },
   { key: 'u3', title: 'Experience', tag: 'U3 · SSD', meta: `${experience.roles.length} roles, ${experience.roles[0].from} to now`,
-    rows: [{ list: [...experience.roles].reverse().map((r) => `**${r.company}** · ${r.title} · ${span(r)}`) }, open] },
+    rows: [{ list: [...experience.roles].reverse().map((r) => `**${r.company}** · ${r.title} · ${span(r)}`) }] },
   { key: 'u4', title: 'Projects', tag: 'U4 · GPU', meta: `${projects.projects.length} projects`,
-    rows: [{ list: projects.projects.map((p) => `**${p.name}** · ${p.stack.join(', ')}`) }, ...(repos ? [{ text: 'The GitHub icon on a chip opens its code.' }] : []), open] },
+    rows: [{ list: projects.projects.map((p) => `**${p.name}** · ${p.stack.join(', ')}`) }, ...(repos ? [{ text: 'The GitHub icon on a chip opens its code.' }] : [])] },
   ...sticks.map((s) => s.detail),
   { key: 'u5', title: 'Contact', tag: 'U5 · NIC', meta: profile.email,
-    rows: [{ text: linkNames.length ? `Email first; ${listed(linkNames, 'and')} too.` : 'One channel: email.' }, { text: `Every message gets a reply, usually within **${profile.replyTime}**.` }, open] },
+    rows: [{ text: linkNames.length ? `Email first; ${listed(linkNames, 'and')} too.` : 'One channel: email.' }, { text: `Every message gets a reply, usually within **${profile.replyTime}**.` }] },
 ];
 
 // the vertical centre of RAM stick i, where its lanes land
@@ -111,7 +111,7 @@ const NR: Ram = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
     <Intro heading={profile.fullName} role={profile.headline} lede={profile.summary}>
       <p class:list={['status', { away: !profile.status.active }]} slot="status"><i aria-hidden="true"></i><b>{profile.status.active ? 'Active' : 'Away'}<span class="sr">:</span></b> {profile.status.text}</p>
       <ul class="quick">
-        <li>{profile.years} years building backend systems</li>
+        <li><b>{profile.years}</b> years of experience in developing scalable systems</li>
         <li>Core stack: {profile.coreStack.join(', ')}</li>
         <li>{profile.location} · {profile.workMode}</li>
       </ul>
@@ -119,10 +119,10 @@ const NR: Ram = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
         <a class="btn solid" href={profile.resumeUrl} target="_blank" rel="noopener">Résumé PDF <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3 5.5 7 9.5l4-4M1 13h12"/></svg></a>
         <a class="btn" href="/contact">Email Lee</a>
       </div>
-      <p class="hint">Every part connects only to the CPU. Hover a part to read it; click to open its page.</p>
+      <p class="hint">Everything on this board talks to the CPU. Hover a part to see what's inside, or click to open it.</p>
     </Intro>
     <Figure label={`The whole board: ${profile.name}'s CPU in the centre, wired to RAM for skills, an SSD for experience, a graphics card for projects and a network card for contact.`}
-            wide={[1000, 740]} narrow={[360, 860]} tour={['u1', 'u3', 'u4', ...STICK, 'u5']}>
+            wide={[1000, 740]} narrow={[360, 860]} tour={['u1', 'u3', 'u4', ...STICK, 'u5']} cycle={false}>
       <Fragment slot="wide">
         {buses.map((l) => <>
           <Trace points={l.pts} blip={l.blip} />
