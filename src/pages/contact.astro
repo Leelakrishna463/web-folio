@@ -1,6 +1,6 @@
 ---
-// Contact: email first, then the profiles (LinkedIn, GitHub…). The network card says it four ways: ports (open to roles), controller (the address),
-// buffers (every message gets a reply), PCIe (the résumé). Port of design/lee-nic.html.
+// Contact: email first, then the profiles (LinkedIn, GitHub…), on the Overview's network card at full size: a chip per
+// profile, the controller (the address, and the reply promise), the ports (open to roles) and the PCIe edge (the résumé).
 import Base from '../components/layout/Base.astro';
 import Stage from '../components/layout/Stage.astro';
 import Intro from '../components/layout/Intro.astro';
@@ -9,6 +9,10 @@ import Figure from '../components/svg/Figure.astro';
 import Ghost from '../components/svg/Ghost.astro';
 import Trace from '../components/svg/Trace.astro';
 import NicCard from '../components/parts/NicCard.astro';
+import IconDefs from '../components/svg/IconDefs.astro';
+import { iconFor } from '../lib/icons';
+import { fingers } from '../lib/geom/edge';
+import { NIC, NIC_EDGE, emailLines, narrowFoot } from '../lib/nic';
 import { getResource } from '../lib/api';
 import type { Pt } from '../lib/geom/path';
 import type { Detail } from '../lib/detail';
@@ -18,25 +22,24 @@ const EMAIL = profile.email;
 const others = profile.links.map((l) => l.name);
 const CHANNELS = others.length ? `Email first; ${others.length > 1 ? `${others.slice(0, -1).join(', ')} and ${others.at(-1)}` : others[0]} too.` : 'One channel: email.';
 const details: Detail[] = [
-  { key: 'ports', title: 'Open to roles', tag: 'PHY 1–4 · Ports', meta: 'Link up', rows: [{ text: `${profile.status.text}.` }, { text: `${profile.location} · ${profile.workMode}.` }] },
-  { key: 'ctrl', title: 'Email', tag: 'Controller', meta: EMAIL, rows: [{ text: CHANNELS }, { act: 'Click to copy the address' }] },
-  { key: 'buf', title: 'Nothing dropped', tag: 'Buffers', rows: [{ text: `Every message gets a reply, usually within **${profile.replyTime}**.` }] },
-  { key: 'pcie', title: 'Résumé', tag: 'PCIe slot', meta: 'Ready to slot in', rows: [{ text: 'My résumé as a PDF.' }, { act: 'Click to download' }] },
+  { key: 'ctrl', title: 'Email', tag: 'Controller', meta: EMAIL, rows: [{ text: CHANNELS }, { text: `Every message gets a reply, usually within **${profile.replyTime}**.` }, { act: 'Copy the address' }] },
+  ...profile.links.map((l, i): Detail => ({ key: `link${i}`, title: l.name, tag: 'Profile', rows: [{ text: `My ${l.name} profile.` }, ...(/^https?:/.test(l.url) ? [{ act: 'Open the profile' }] : [])] })),
+  { key: 'ports', title: 'Open to roles', tag: 'Ports 1–4', meta: 'Link up', rows: [{ text: `${profile.status.text}.` }, { text: `${profile.location} · ${profile.workMode}.` }] },
+  { key: 'pcie', title: 'Résumé', tag: 'PCIe slot', meta: 'Ready to slot in', rows: [{ text: 'My résumé as a PDF.' }, { act: 'Open the résumé' }] },
 ];
-// the fingers' lanes drop out of the slot and run on into the CPU, the rightmost turning first so none cross
-const Y1 = 500;
-const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
-  let lx = 580 - q * 18; const turn = Y1 + 44 + q * 12;
-  if (lx > 446 && lx < 464) lx -= 12;   // clear of the key notch
-  return { pts: [[lx, Y1 + 32], [lx, turn], [lx + 10, turn + 10], [840, turn + 10]] as Pt[], y: turn + 10, seed: (q * 7) % 10, inward: q % 2 === 1 };
-});
+const icons = ['email', ...others].map(iconFor).filter((n): n is string => !!n);
+// the bus to the CPU: the mirrored card's connector faces it, so eight lanes, one per gold finger, run straight across
+const fx = fingers(NIC_EDGE).fingers.map((f) => f.y + f.h / 2), first = fx.findIndex((y) => y > (NIC.Y0 + NIC.Y1) / 2) - 4;
+const lanes = fx.slice(first, first + 8).map((y, q) => (
+  { pts: [[NIC.X1 + 32, y], [840, y]] as Pt[], y, seed: (q * 7) % 10, inward: q % 2 === 1 }
+));
 ---
 <Base title={`Contact ${profile.name} · ordering information`} glowAt="58% 46%" current="contact" resumeUrl={profile.resumeUrl}
       description={`Contact ${profile.name} by email. ${profile.status.text}.`}>
   <Stage>
     <Intro heading="Let's talk" lede={CHANNELS}>
       <div class="mail" slot="fixed">
-        <a id="addr" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <a id="addr" href={`mailto:${EMAIL}`}>{emailLines(EMAIL).map((l, i) => <>{i > 0 && <wbr />}{l}</>)}</a>
         <button class="btn small" type="button" data-copy-btn={EMAIL}>Copy</button>
       </div>
       <ul class="quick">
@@ -51,12 +54,12 @@ const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
       </div>
       <p class="hint">Hover, tab or tap a part of the card to read it.</p>
     </Intro>
-    <Figure label={`A network card wired to ${profile.name}'s CPU: four Ethernet ports, PHY chips, a controller lettered with the email, memory buffers and a PCIe connector.`}
-            wide={[1000, 740]} narrow={[360, 750]} tour={details.map((d) => d.key)}>
+    <Figure label={`A network card wired to ${profile.name}'s CPU: a chip for each profile, a controller lettered with the email, four Ethernet ports and a PCIe connector.`}
+            wide={[1000, 740]} narrow={[360, narrowFoot(profile.links.length) + 50]} tour={details.map((d) => d.key)}>
       <Fragment slot="wide">
-        <Ghost kind="ram" x={140} y={30} w={400} h={66} />
-        <Ghost kind="gpu" x={40} y={600} w={250} h={200} />
-        <Ghost kind="ssd" x={330} y={670} w={270} h={62} />
+        <Ghost kind="ram" x={190} y={30} w={400} h={66} />
+        <Ghost kind="gpu" x={60} y={570} w={250} h={200} />
+        <Ghost kind="ssd" x={380} y={590} w={270} h={62} />
         <Ghost kind="cpu" x={850} y={60} w={640} h={640} />
         {lanes.map((l) => <>
           <Trace points={l.pts} blip={{ seed: l.seed, inward: l.inward }} />
@@ -68,6 +71,7 @@ const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
         <NicCard mode="narrow" profile={profile} />
       </Fragment>
       <Details items={details} label="Network card" />
+      <IconDefs names={icons} />
     </Figure>
   </Stage>
 </Base>
@@ -75,7 +79,22 @@ const lanes = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => {
 <script>
   import { initCopy } from '../scripts/copy';
   document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((b) => initCopy(b, b.dataset.copyBtn!, document.getElementById('addr') ?? undefined));
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-btn]').forEach((b) => {
+      const flash = initCopy(b, b.dataset.copyBtn!, document.getElementById('addr') ?? undefined);
+      // the card's controller copies too: confirm it on the button, on the chip and to screen readers
+      document.querySelectorAll<SVGSVGElement>('svg[data-figure]').forEach((svg) => {
+        let back = 0;
+        svg.addEventListener('part-copied', () => {
+          flash();
+          const live = document.querySelector('[data-live]');
+          if (live) live.textContent = 'Email address copied';
+          const notes = svg.querySelectorAll('.ctrl-note');
+          notes.forEach((n) => { n.textContent = 'Copied'; });
+          clearTimeout(back);
+          back = window.setTimeout(() => notes.forEach((n) => { n.textContent = 'Gmail'; }), 1600);
+        });
+      });
+    });
   });
 </script>
 

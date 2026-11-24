@@ -1,115 +1,154 @@
 ---
-// The network card: I/O bracket with four RJ45 jacks and their PHYs (ports), the lit controller lettered with the email,
-// the buffers, and the keyed PCIe x4 edge in its slot (the résumé). Port of design/lee-nic.html.
+// The Contact page's network card, the Overview's card at full size and mirrored, so its connector faces the CPU on this
+// page's right: four square RJ45 jacks on the I/O bracket (open to roles), the controller that is Lee's email (the Gmail logo and name; the address is in the page's column), one chip per
+// profile (its logo and name) on a single trace into it and an 8-lane bus out to the keyed PCIe edge (the résumé). The
+// jacks and profiles share one column height; the controller is a compact chip centred between them. Every part is one control: hover, focus or tap reads it in the pane; a second tap or a
+// click acts.
 import Probe from '../svg/Probe.astro';
 import Chip from '../svg/Chip.astro';
-import Lines from '../svg/Lines.astro';
 import Led from '../svg/Led.astro';
 import Net from '../svg/Net.astro';
+import Icon from '../svg/Icon.astro';
 import EdgeConnector from '../svg/EdgeConnector.astro';
 import Socket from '../svg/Socket.astro';
 import { fit } from '../../lib/text';
+import { iconFor } from '../../lib/icons';
+import { fingers } from '../../lib/geom/edge';
+import { pinAt, pinCount } from '../../lib/geom/pins';
+import { NIC, NIC_EDGE, narrowFoot } from '../../lib/nic';
 import type { Profile } from '../../lib/schema';
 import type { Pt } from '../../lib/geom/path';
 interface Props { mode: 'wide' | 'narrow'; profile: Profile }
 const { mode, profile } = Astro.props;
-const EMAIL = profile.email;
-const RJ = (x: number, y: number, w: number, h: number) => {
-  const lx = x + w * 0.2, lw = w * 0.6;
-  return { x, y, w, h, lx, lw, d: Array.from({ length: 8 }, (_, i) => `M${(lx + 4 + (i * (lw - 8)) / 7).toFixed(1)} ${y + h * 0.3}v${(h * 0.22).toFixed(1)}`).join(' ') };
-};
-const BUF = [['EVERY MESSAGE', 'GETS A REPLY'], ['NOTHING', 'DROPPED'], ['USUALLY', 'WITHIN'], [profile.replyTime.toUpperCase(), 'BUFFER']];
-const ctrlRows = (big: boolean): [string, number, string, number?][] => big
-  ? [['EMAIL', 13, 'lab in', 2], [EMAIL, fit(EMAIL, C.s - 24, 20, 0.56), 'lt', 4], ['ONE ADDRESS', 11, 'lab in'], ['ALWAYS LISTENING', 11, 'lab in', 8], ['LEE-NIC CONTROLLER', 9.5, 'num']]
-  : [['EMAIL', 12, 'lab in', 2], [EMAIL, fit(EMAIL, NC.w - 24, 19, 0.56), 'lt', 4], ['ONE ADDRESS', 10.5, 'lab in'], ['ALWAYS LISTENING', 10.5, 'lab in', 6], ['LEE-NIC CONTROLLER', 9, 'num']];
+const EMAIL = profile.email, LINK = `LINK UP · ${profile.status.text.toUpperCase()}`;
+const links = profile.links.map((l, i) => {
+  const href = /^https?:/.test(l.url) ? l.url : undefined;
+  return { key: `link${i}`, name: l.name, icon: iconFor(l.name), href, label: `${l.name} profile.${href ? ' Opens in a new tab.' : ''}` };
+});
 const labels = {
   ports: `Ethernet ports: link up, ${profile.status.text.toLowerCase()}.`,
-  ctrl: `Controller: email ${EMAIL}. Activate to copy.`,
-  buf: `Buffers: nothing dropped. Every message gets a reply, usually within ${profile.replyTime}.`,
-  pcie: 'PCIe connector: ready to slot in. Downloads the résumé.',
+  ctrl: `Controller: email ${EMAIL}. Every message gets a reply, usually within ${profile.replyTime}. Activate to copy.`,
+  pcie: 'PCIe connector: ready to slot in. Opens the résumé in a new tab.',
 };
-const LINK = `LINK UP · ${profile.status.text.toUpperCase()}`;
+// a jack's opening, as on the Overview: the mouth, the latch notch below it, and its 8 contacts along the top
+const jack = (x: number, y: number, w: number, h: number) => {
+  const s = w / 40, top = y + h * 0.3, bot = y + h - h * 0.18, nd = (bot - top) * 0.3;
+  return {
+    x, y, w, h, s,
+    mouth: `M${x + 7 * s} ${top}H${x + 33 * s}V${bot - nd}H${x + 25 * s}V${bot}H${x + 15 * s}V${bot - nd}H${x + 7 * s}Z`,
+    contacts: Array.from({ length: 8 }, (_, q) => `M${(x + (10 + (q * 20) / 7) * s).toFixed(1)} ${top}v${(nd * 0.8).toFixed(1)}`).join(''),
+  };
+};
 
-// wide geometry
-const X0 = 60, X1 = 800, Y0 = 140, Y1 = 500, C = { x: 360, y: 180, s: 220 }, BX = 620, BW = 80, BH = 66;
-const jacks = [0, 1, 2, 3].map((k) => ({ k, jy: Y0 + 18 + k * 84 }));
-// narrow geometry
-const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = 712, NC = { x: 50, y: 72, w: 230, h: 190 };
+// ---- wide: the jacks on the bracket at the left, then the controller, the profiles, and the connector on the right ----
+const { X0, X1, Y0, Y1 } = NIC, MID = (Y0 + Y1) / 2, P = 9;
+// square jacks and the profile chips share one column height: three profiles ten pins (90) apart, each SH tall
+const JS = 52, JX = X0, SH = 68, STACK = 180 + SH, SX = JX + JS + 324, SW = X1 - 48 - SX, off = (i: number) => i - (links.length - 1) / 2;
+// the controller: 21 pins a side, so its middle pin and its two end pins meet the three profiles; centred in the space
+// between the jacks and the profiles
+const C = { w: 200, h: 200, x: (JX + JS + SX) / 2 - 100, y: MID - 100 };
+const pinY = (k: number) => pinAt(C.y, C.h, P, k), lastPin = pinCount(C.h, P) - 1, midPin = lastPin / 2, jackGap = (STACK - 4 * JS) / 3;
+const jacks = [0, 1, 2, 3].map((k) => {
+  const j = jack(JX, MID - STACK / 2 + k * (JS + jackGap), JS, JS);
+  // each jack on the controller pin nearest its centre (the outer jacks on its end pins, still within the jack)
+  return { k, j, wire: pinY(Math.min(lastPin, Math.max(0, Math.round((j.y + JS / 2 - pinY(0)) / P)))) };
+});
+const edgeYs = fingers(NIC_EDGE).fingers.map((f) => f.y + f.h / 2);
+const chips = links.map((l, i) => {
+  const mid = pinY(midPin + off(i) * 10), below = edgeYs.findIndex((y) => y > mid);   // ten pins apart, each level with its pin
+  // its own 8-lane bus straight to the eight gold fingers centred on it, each lane carrying its bit of "LEE"
+  return { ...l, y: mid - SH / 2, mid, mx: SX + SW / 2, lanes: edgeYs.slice(below - 4, below + 4) };
+});
+
+// ---- narrow: the card stands upright: controller, profiles, then the jacks over the bracket ----
+const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = narrowFoot(links.length), NC = { x: 75, y: 72, w: 180, h: 140 };
+const NS = { x: 50, w: 230, h: 52, y: (i: number) => 242 + i * 66 }, NJY = NS.y(links.length) + 4, NJS = 46;
+const nJacks = [0, 1, 2, 3].map((k) => ({ k, j: jack(NS.x + k * (NJS + (NS.w - 4 * NJS) / 3), NJY, NJS, NJS) }));
+const nPin = (k: number) => pinAt(NC.y, NC.h, 10, k);
+// each profile runs up the left margin into the controller: the furthest runs outermost and lands highest, so none cross
+const nWires = links.map((_, i) => {
+  const col = 42 - i * 6, y = NS.y(i) + NS.h / 2, ey = nPin(3 + (links.length - 1 - i) * 2);
+  return [[NS.x, y], [col, y], [col, ey], [NC.x - 5, ey]] as Pt[];
+});
+// each profile runs out to the connector up the right margin: the furthest runs outermost and lands lowest, so none cross
+const NEDGE = { x: NX1, y: NY0 + 26, len: 148, d: 16, side: 'r' as const, key: 69, pitch: 7, snug: true };
+const nEdge = fingers(NEDGE).fingers.map((f) => f.y + f.h / 2);
+const nBuses = links.map((_, i) => {
+  const col = 292 + i * 10, y = NS.y(i) + NS.h / 2, fy = nEdge[nEdge.length - 7 + i * 3];
+  return [[NS.x + NS.w, y], [col, y], [col, fy], [NX1 + 3, fy]] as Pt[];
+});
 ---
 {mode === 'wide' ? <>
   <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} class="paper pcb" />
-  <circle cx={X1 - 18} cy={Y0 + 18} r="6" class="paper" />
-  <text x={X0 + 200} y={Y0 + 22} font-size="10.5" class="num silk">LEE-NIC · 4 × 2.5 GbE</text>
-  {jacks.map(({ jy }) => <Net points={[[X0 + 112, jy + 33], [X0 + 146, jy + 33]]} keys="ports" square />)}
-  {jacks.map(({ k, jy }) => { const ey = C.y + 40 + k * 46, lane = X0 + 246 + (k < 2 ? k : 3 - k) * 10;
-    return <Net points={[[X0 + 228, jy + 33], [lane, jy + 33], [lane, ey], [C.x - 6, ey]] as Pt[]} keys="ports" r={6} />; })}
-  <Net points={[[C.x + C.s + 7, 225], [BX - 5, 225]]} keys="buf" square />
-  <Net points={[[C.x + C.s + 7, 325], [BX - 5, 325]]} keys="buf" square />
-  <Net points={[[C.x + C.s / 2, C.y + C.s + 7], [C.x + C.s / 2, Y1 - 16]]} keys="pcie ctrl" square />
-  <Probe key="ports" label={labels.ports}>
-    <rect x={X0 - 26} y={Y0 - 12} width="26" height={Y1 - Y0 + 24} class="paper" />
-    <text x={X0 - 13} y={(Y0 + Y1) / 2} font-size={fit(LINK, Y1 - Y0, 11, 0.6)} text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X0 - 13} ${(Y0 + Y1) / 2})`}>{LINK}</text>
-    {jacks.map(({ k, jy }) => { const j = RJ(X0 + 4, jy, 104, 66); return <>
-      <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />
-      <rect x={j.lx} y={j.y + j.h * 0.22} width={j.lw} height={j.h * 0.56} class="paper" />
-      <path d={j.d} class="thin" />
-      <Led x={j.x + 4} y={j.y + 4} ok />
-      <Led x={j.x + j.w - 11} y={j.y + 4} blink delay={k * 0.9} />
-      <Chip x={X0 + 150} y={jy + 13} w={74} h={40} pins="tb" pitch={8} len={4} label={`PHY ${k + 1}`} labelMax={11} labelClass="lab in" />
-    </>; })}
+  <text x={SX} y={Y0 + 34} font-size="13" class="num silk">LEE-NIC · 4 × 2.5 GbE</text>
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} blank>
+    <EdgeConnector {...NIC_EDGE} />
+    <Socket x={X1 + 14} y={NIC_EDGE.y - 6} w={18} h={NIC_EDGE.len + 12} />
+    <text x={X1 + 23} y={MID} font-size="12" text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X1 + 23} ${MID})`}>RÉSUMÉ · PCIe x4</text>
   </Probe>
-  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} class="l3">
-    <Chip x={C.x} y={C.y} w={C.s} h={C.s} pins="tblr" pitch={10} len={6}>
-      <rect x={C.x + 22} y={C.y + 22} width={C.s - 44} height={C.s - 44} class="thin in" />
-      <Lines x={C.x + C.s / 2} y={C.y + C.s / 2 - 36} rows={ctrlRows(true)} lh={1.4} />
+  {chips.map((c) => <Net points={[[SX, c.mid], [C.x + C.w + 6, c.mid]]} keys={`${c.key} ctrl`} square />)}
+  {jacks.map(({ wire }) => <Net points={[[C.x - 6, wire], [JX + JS, wire]]} keys="ports ctrl" square />)}
+  {chips.map((c) => c.lanes.map((y, q) => <Net points={[[X1 + 3, y], [SX + SW, y]]} keys={`${c.key} pcie`} square lane={q} />))}
+  {chips.map((c) => (
+    <Probe key={c.key} label={c.label} href={c.href} blank>
+      <Chip x={SX} y={c.y} w={SW} h={SH} pins="tb" pitch={8} len={4} mark={false}>
+        {c.icon && <Icon name={c.icon} cx={c.mx - 52} cy={c.mid} size={30} />}
+        <text x={c.mx - 26} y={c.mid} font-size="19" dominant-baseline="central" class="lt">{c.name}</text>
+      </Chip>
+    </Probe>
+  ))}
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL}>
+    <Chip x={C.x} y={C.y} w={C.w} h={C.h} pins="tblr" pitch={P} len={6}>
+      <!-- the controller's lid, as on the CPU: an inner outline, the logo and name etched in proportion to the profile chips -->
+      <rect x={C.x + 14} y={C.y + 14} width={C.w - 28} height={C.h - 28} class="thin in" />
+      <Icon name="gmail" cx={C.x + C.w / 2} cy={C.y + C.h / 2 - 14} size={48} />
+      <text x={C.x + C.w / 2} y={C.y + C.h / 2 + 30} font-size="22" text-anchor="middle" dominant-baseline="central" class="lt ctrl-note">Gmail</text>
     </Chip>
   </Probe>
-  <Probe key="buf" label={labels.buf}>
-    {BUF.map((w, b) => { const bx = BX + (b % 2) * (BW + 12), by = 192 + Math.floor(b / 2) * (BH + 34);
-      return <Chip x={bx} y={by} w={BW} h={BH} pins="tb" pitch={8} len={4}>
-        <Lines x={bx + BW / 2} y={by + BH / 2 - 8} rows={[[w[0], fit(w[0], BW - 2, 10, 0.6), 'lt'], [w[1], 10, b === 3 ? 'num' : 'lt']]} lh={1.45} />
-      </Chip>; })}
-  </Probe>
-  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl}>
-    <EdgeConnector x={416} y={Y1} len={168} d={24} side="b" key={39} pitch={8} snug />
-    <Socket x={408} y={Y1 + 15} w={184} h={17} />
-    <text x="600" y={Y1 - 24} font-size="12" class="lt">READY TO SLOT IN</text>
-    <text x="600" y={Y1 - 8} font-size="10.5" class="num">PCIe x4 · RÉSUMÉ</text>
+  <Probe key="ports" label={labels.ports}>
+    <rect x={X0 - 24} y={Y0 - 14} width="24" height={Y1 - Y0 + 28} class="paper" />
+    <text x={X0 - 12} y={MID} font-size={fit(LINK, Y1 - Y0, 12, 0.56)} text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X0 - 12} ${MID})`}>{LINK}</text>
+    {jacks.map(({ k, j }) => <>
+      <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />
+      <path d={j.mouth} class="hole" />
+      <path d={j.contacts} class="thin" />
+      <Led x={j.x + 5} y={j.y + 5} w={9} h={4} ok />
+      <Led x={j.x + j.w - 14} y={j.y + 5} w={9} h={4} blink delay={k * 0.8} />
+    </>)}
   </Probe>
 </> : <>
   <rect x={NX0} y={NY0} width={NX1 - NX0} height={NY1 - NY0} class="paper pcb" />
-  <Net points={[[120, NC.y + NC.h + 5], [120, 296]]} keys="buf" square />
-  <Net points={[[234, NC.y + NC.h + 5], [234, 296]]} keys="buf" square />
-  {[0, 1, 2, 3].map((k) => { const px = 38 + k * 70, hy = 498 - k * 5, lane = 41 - k * 5, ey = NC.y + 40 + (3 - k) * 30;
-    return <>
-      <Net points={[[px + 32, 552], [px + 32, 578]]} keys="ports" square />
-      <Net points={[[px + 32, 508], [px + 32, hy], [lane, hy], [lane, ey], [NC.x - 5, ey]] as Pt[]} keys="ports" r={3} />
-    </>; })}
-  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl}>
-    <EdgeConnector x={NX1} y={NY0 + 26} len={148} d={16} side="r" key={69} pitch={7} snug />
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} blank>
+    <rect x={NX1 - 20} y={NY0 + 18} width="44" height="164" class="fill" />
+    <EdgeConnector {...NEDGE} />
     <Socket x={NX1 + 10} y={NY0 + 18} w={14} h={164} />
   </Probe>
-  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL} class="l3">
+  {nWires.map((pts, i) => <Net points={pts} keys={`${links[i].key} ctrl`} r={3} />)}
+  {nBuses.map((pts, i) => <Net points={pts} keys={`${links[i].key} pcie`} r={3} />)}
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL}>
     <Chip x={NC.x} y={NC.y} w={NC.w} h={NC.h} pins="tblr" pitch={10} len={5}>
-      <Lines x={NC.x + NC.w / 2} y={NC.y + NC.h / 2 - 34} rows={ctrlRows(false)} lh={1.4} />
+      <rect x={NC.x + 10} y={NC.y + 10} width={NC.w - 20} height={NC.h - 20} class="thin in" />
+      <Icon name="gmail" cx={NC.x + NC.w / 2} cy={NC.y + NC.h / 2 - 12} size={40} />
+      <text x={NC.x + NC.w / 2} y={NC.y + NC.h / 2 + 24} font-size="18" text-anchor="middle" dominant-baseline="central" class="lt ctrl-note">Gmail</text>
     </Chip>
   </Probe>
-  <Probe key="buf" label={labels.buf}>
-    {BUF.map((w, b) => { const bx = 50 + (b % 2) * 124, by = 300 + Math.floor(b / 2) * 84;
-      return <Chip x={bx} y={by} w={116} h={58} pins="tb" pitch={8} len={4}>
-        <Lines x={bx + 58} y={by + 21} rows={[[w[0], fit(w[0], 110, 10.5, 0.6), 'lt'], [w[1], 10.5, b === 3 ? 'num' : 'lt']]} lh={1.45} />
-      </Chip>; })}
-  </Probe>
+  {links.map((l, i) => { const my = NS.y(i) + NS.h / 2, mx = NS.x + NS.w / 2; return (
+    <Probe key={l.key} label={l.label} href={l.href} blank>
+      <Chip x={NS.x} y={NS.y(i)} w={NS.w} h={NS.h} pins="tb" pitch={8} len={4} mark={false}>
+        {l.icon && <Icon name={l.icon} cx={mx - 48} cy={my} size={28} />}
+        <text x={mx - 24} y={my} font-size="17" dominant-baseline="central" class="lt">{l.name}</text>
+      </Chip>
+    </Probe>
+  ); })}
   <Probe key="ports" label={labels.ports}>
-    {[0, 1, 2, 3].map((k) => { const px = 38 + k * 70, j = RJ(px, 582, 64, 104); return <>
-      <Chip x={px + 6} y={512} w={52} h={36} pins="lr" pitch={8} len={3} label={`PHY ${k + 1}`} labelMax={10} labelClass="lab in" />
+    {nJacks.map(({ k, j }) => <>
       <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />
-      <rect x={j.lx} y={j.y + j.h * 0.22} width={j.lw} height={j.h * 0.56} class="paper" />
-      <path d={j.d} class="thin" />
-      <Led x={j.x + 4} y={j.y + 4} ok />
-      <Led x={j.x + j.w - 11} y={j.y + 4} blink delay={k * 0.9} />
-    </>; })}
+      <path d={j.mouth} class="hole" />
+      <path d={j.contacts} class="thin" />
+      <Led x={j.x + 4} y={j.y + 4} w={8} h={4} ok />
+      <Led x={j.x + j.w - 12} y={j.y + 4} w={8} h={4} blink delay={k * 0.8} />
+    </>)}
     <rect x={NX0 - 10} y={NY1} width={NX1 - NX0 + 20} height="24" class="paper" />
-    <text x={(NX0 + NX1) / 2} y={NY1 + 12} font-size={fit(LINK, NX1 - NX0, 10.5, 0.6)} text-anchor="middle" dominant-baseline="central" class="lt">{LINK}</text>
+    <text x={(NX0 + NX1) / 2} y={NY1 + 12} font-size={fit(LINK, NX1 - NX0, 10.5, 0.56)} text-anchor="middle" dominant-baseline="central" class="lt">{LINK}</text>
   </Probe>
 </>}

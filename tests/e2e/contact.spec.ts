@@ -8,14 +8,17 @@ test('renders every fact from the API data', async ({ page }) => {
   for (const s of [profile.email, profile.status.text, profile.workMode, profile.replyTime]) await expect(page.locator('.intro')).toContainText(s);
   await expect(page.getByRole('link', { name: 'Email Lee' })).toHaveAttribute('href', `mailto:${profile.email}`);
   const fig = page.locator('svg[data-figure]:visible');
-  await expect(fig).toContainText(profile.email);
+  // the controller draws the Gmail logo alone, and still names the address for screen readers
+  await expect(fig).not.toContainText(profile.email);
+  await expect(fig.locator('[data-key="ctrl"]')).toHaveAttribute('aria-label', new RegExp(profile.email));
   await expect(fig).toContainText('LINK UP · OPEN TO SENIOR BACKEND ROLES');
 });
 
-test('four probe-able parts: ports, controller, buffers, PCIe', async ({ page }) => {
+test('probe-able parts: ports, controller, PCIe and one chip per profile', async ({ page }) => {
   await page.goto('/contact');
   const fig = page.locator('svg[data-figure]:visible');
-  for (const k of ['ports', 'ctrl', 'buf', 'pcie']) await expect(fig.locator(`.pr[data-key="${k}"]`)).toHaveCount(1);
+  for (const k of ['ports', 'ctrl', 'pcie', ...profile.links.map((_, i) => `link${i}`)]) await expect(fig.locator(`.pr[data-key="${k}"]`)).toHaveCount(1);
+  for (const l of profile.links) await expect(fig.locator(`.pr[data-href="${l.url}"][data-blank]`)).toHaveCount(1);
 });
 
 test.describe('desktop', () => {

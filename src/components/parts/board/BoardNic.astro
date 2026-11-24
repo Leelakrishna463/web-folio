@@ -17,15 +17,16 @@ interface Props { x: number; y: number; w: number; h: number; label: string; lin
 const { x, y, w, h, label, links, email } = Astro.props;
 // only a real address becomes a link, never a [bracketed] placeholder
 const real = (u: string) => /^(https?:|mailto:)/.test(u) ? u : undefined;
-const jx = x + w - 40, jh = (h - 24) / 4 - 4;
-// a jack's opening: the mouth, the latch notch below it, and its 8 contacts along the top
+// four square jacks, spread evenly down the bracket
+const js = Math.min(26, Math.floor((h - 36) / 4)), jg = (h - 24 - 4 * js) / 3, jx = x + w - js, ju = js / 40;
+// a jack's opening: the mouth, the latch notch below it, and its contacts along the top (four when it is drawn very small)
 const jacks = [0, 1, 2, 3].map((j) => {
-  const jy = y + 12 + j * (jh + 5), top = jy + Math.max(5, jh * 0.3), bot = jy + jh - Math.max(3, jh * 0.18), nd = (bot - top) * 0.3;
-  const mouth = `M${jx + 7} ${top}H${jx + 33}V${bot - nd}H${jx + 25}V${bot}H${jx + 15}V${bot - nd}H${jx + 7}Z`;
-  const contacts = Array.from({ length: 8 }, (_, k) => `M${(jx + 10 + k * 20 / 7).toFixed(1)} ${top}v${(nd * 0.8).toFixed(1)}`).join('');
-  return { j, jy, mouth, contacts, led: Math.min(3, jh * 0.12) };
+  const jy = y + 12 + j * (js + jg), top = jy + js * 0.34, bot = jy + js * 0.84, nd = (bot - top) * 0.3, n = js >= 24 ? 8 : 4;
+  const mouth = `M${jx + 7 * ju} ${top}H${jx + 33 * ju}V${bot - nd}H${jx + 25 * ju}V${bot}H${jx + 15 * ju}V${bot - nd}H${jx + 7 * ju}Z`;
+  const contacts = Array.from({ length: n }, (_, k) => `M${(jx + (10 + (k * 20) / (n - 1)) * ju).toFixed(1)} ${top}v${(nd * 0.8).toFixed(1)}`).join('');
+  return { j, jy, mouth, contacts, led: Math.max(1.6, js * 0.09) };
 });
-const cw = 110, ch = h - 44, cx = x + w - 40 - 30 - cw, cy = y + 22;
+const cw = 110, ch = h - 44, cx = x + w - js - 30 - cw, cy = y + 22;
 // the profile chips, stacked beside the controller, each wired straight into it
 const sw = cx - x - 44, sh = Math.min(28, (ch - 12) / 3), gap = (ch - 3 * sh) / 2;
 const top0 = cy + (ch - (links.length * sh + (links.length - 1) * gap)) / 2;
@@ -36,11 +37,11 @@ const mail = Math.min(34, ch * 0.45), mailTo = email.includes('@') ? `mailto:${e
   <rect x={x + w} y={y - 8} width="12" height={h + 16} class="paper" />
   <rect x={x} y={y} width={w} height={h} class="paper pcb" />
   {jacks.map((k) => <>
-    <rect x={jx} y={k.jy} width="40" height={jh} class="body" />
+    <rect x={jx} y={k.jy} width={js} height={js} class="body" />
     <path d={k.mouth} class="hole" />
-    <path d={k.contacts} class="thin" />
-    <Led x={jx + 4} y={k.jy + k.led} w={6} h={k.led} ok />
-    <Led x={jx + 30} y={k.jy + k.led} w={6} h={k.led} blink delay={k.j * 0.8} />
+    <path d={k.contacts} class="thin" style="stroke-width: .7" />
+    <Led x={jx + 4 * ju} y={k.jy + k.led} w={8 * ju} h={k.led} ok />
+    <Led x={jx + 28 * ju} y={k.jy + k.led} w={8 * ju} h={k.led} blink delay={k.j * 0.8} />
   </>)}
   <Chip x={cx} y={cy} w={cw} h={ch} pins="tblr" pitch={7} len={4}>
     {!mailTo && <Icon name="gmail" cx={cx + cw / 2} cy={cy + ch / 2 - 8} size={mail} />}

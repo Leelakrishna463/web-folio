@@ -108,18 +108,14 @@ const texts = (html: string) => [...html.matchAll(/<text[^>]*font-size="([\d.]+)
 const sizeOf = (html: string, t: string) => texts(html).find((x) => x.text.includes(t))!.size;
 
 describe('lettering fits its part', () => {
-  it('NicCard: a long email stays inside the controller', async () => {
+  it('NicCard: the controller draws the Gmail logo, not the address, and names it for screen readers', async () => {
     const email = 'firstname.lastname.backend@example-company.com';
-    for (const [mode, room] of [['wide', 196], ['narrow', 206]] as const) {
+    for (const mode of ['wide', 'narrow'] as const) {
       const html = await c.renderToString(NicCard, { props: { mode, profile: { ...profileFile, email } } });
-      expect(sizeOf(html, email) * 0.56 * email.length, mode).toBeLessThanOrEqual(room);
+      expect(html, mode).toContain('href="#i-gmail"');
+      expect(texts(html).some((t) => t.text.includes('example-company')), mode).toBe(false);
+      expect(html, mode).toContain(`Controller: email ${email}`);
     }
-  });
-
-  it('NicCard: a short email keeps its design size', async () => {
-    const email = 'lee@lee.sh';
-    const html = await c.renderToString(NicCard, { props: { mode: 'wide', profile: { ...profileFile, email } } });
-    expect(sizeOf(html, email)).toBe(20);
   });
 
   const role = { id: 'r9', kind: 'NAND' as const, company: LONG, title: LONG, from: '2019', to: '2021', impact: 'word '.repeat(120).trim() };

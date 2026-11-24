@@ -30,8 +30,11 @@ export function initProbe(svg: SVGSVGElement): Probe {
     // on touch, the first tap shows what a linked (or copying) part says; the second tap acts
     const source = fromPointer ? 'tap' : 'key';
     if ((href || copy) && fromPointer && touch() && pinned !== key) { pinned = key; show(key, source); return; }
-    if (href) { location.href = href; return; }
-    if (copy) { navigator.clipboard?.writeText(copy).catch(() => { location.href = `mailto:${copy}`; }); pinned = key; show(key, source); return; }
+    if (href) { if (p.dataset.blank != null) window.open(href, '_blank', 'noopener'); else location.href = href; return; }
+    if (copy) {
+      navigator.clipboard?.writeText(copy).then(() => svg.dispatchEvent(new CustomEvent('part-copied'))).catch(() => { location.href = `mailto:${copy}`; });
+      pinned = key; show(key, source); return;
+    }
     pinned = pinned === key ? null : key;
     show(pinned ?? key, source);
   }

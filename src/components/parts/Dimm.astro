@@ -1,8 +1,9 @@
 ---
 // A RAM stick in front view, seated in its slot: each skill its own chip (its icon, its name in its own case, three level
 // squares), and the chips share the stick's whole width, as on the Overview, so it never shows an empty site. The group
-// name and slot sit above the stick; a keyed edge connector of gold fingers runs along its foot. Wide: one row. Narrow
-// (phones): a longer stick splits into two full rows, so the names stay readable (lib/dimm.ts).
+// name and slot are printed on the PCB, in the strip between the chips and the keyed edge connector of gold fingers,
+// squared to the first and last chip. Wide: one row. Narrow (phones): a longer stick splits into two full rows, so the
+// names stay readable (lib/dimm.ts).
 import Chip from '../svg/Chip.astro';
 import Icon from '../svg/Icon.astro';
 import EdgeConnector from '../svg/EdgeConnector.astro';
@@ -42,10 +43,11 @@ const sites = layout.flatMap((cols, r) => {
 });
 ---
 <path d={outline} class="paper pcb" />
-<text x={x} y={y - (big ? 10 : 8)} font-size={big ? 15 : 11} class="lt">{m.group.toUpperCase()}<tspan class="num" font-size={big ? 12 : 9.5} dx="8">DIMM_{m.id} · 16 GB</tspan></text>
 <EdgeConnector x={x + 14} y={fy} len={w - 28} d={td} side="b" key={notch - x - 14} pitch={big ? 8 : 5} snug />
 <Socket x={x + 4} y={fy + td - (big ? 8 : 4)} w={w + (big ? 14 : 6)} h={big ? 16 : 10} />
 {big && <Socket x={x + w + 10} y={fy + 9} w={8} h={30} />}
+<text x={x + pad} y={fy - 8} font-size={big ? 15 : 12} class="lt silk">{m.group.toUpperCase()}</text>
+<text x={x + w - pad} y={fy - 8} font-size={big ? 12.5 : 10.5} text-anchor="end" class="num silk">DIMM_{m.id} · 16 GB</text>
 {sites.map((s) => (
   <Chip x={s.sx} y={s.sy} w={s.cw} h={ch} pins="tb" pitch={7} len={3} lit={s.n || 1} probe={{ key: s.key, label: s.label }}>
     {s.icon && <Icon name={s.icon} cx={s.sx + s.cw / 2} cy={s.sy + ch * 0.34} {...s.iconSize} />}

@@ -4,13 +4,15 @@ interface Props {
   key: string;
   label: string;
   href?: string;
+  /** open href in a new tab */
+  blank?: boolean;
   /** text this part copies to the clipboard when activated (the NIC's controller) */
   copy?: string;
   class?: string;
 }
-const { key, label, href, copy, class: cls = '' } = Astro.props;
+const { key, label, href, blank = false, copy, class: cls = '' } = Astro.props;
 ---
-<g class={`pr ${cls}`.trim()} data-key={key} data-href={href} data-copy={copy} tabindex="0"
+<g class={`pr ${cls}`.trim()} data-key={key} data-href={href} data-blank={href && blank ? '' : undefined} data-copy={copy} tabindex="0"
    role={href ? 'link' : 'button'} aria-label={label}>
   <slot />
 </g>
