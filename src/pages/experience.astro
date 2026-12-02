@@ -14,7 +14,7 @@ import Socket from '../components/svg/Socket.astro';
 import Screw from '../components/svg/Screw.astro';
 import RoleChip from '../components/parts/RoleChip.astro';
 import { getResource } from '../lib/api';
-import { countWord, wrap, clip } from '../lib/text';
+import { wrap, clip } from '../lib/text';
 import { chipText, companySize, gridOf, rows, RC } from '../lib/role-chip';
 import { middlePins } from '../lib/geom/pins';
 import type { Detail } from '../lib/detail';
@@ -67,9 +67,9 @@ const ny = (k: number) => NY0 + NTOP + k * (CH + NCG), nlinks = middlePins(NCX, 
 <Base title={`${profile.name}'s experience · timing characteristics`} glowAt="58% 46%" current="experience" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s experience, drawn as an M.2 drive: every chip is a role, oldest by the screw, current by the connector.`}>
   <Stage>
-    <Intro heading="Experience" role={`${countWord(roles.length)} roles, ${roles[0].from} to now`}
-           lede="Where I've worked, stored oldest to newest. The data flows toward the present, and on to the CPU.">
-      <p class="more">The oldest role sits by the screw; the current one sits on the controller, next to the connector.</p>
+    <Intro heading="Experience"
+           lede="From fixing Cisco access points as an intern, to e-commerce backends at Decathlon, to company data at PrivateCircle today.">
+      <p class="more">Each chip is one role: the company, my title and a headline result.</p>
       <p class="hint">Hover, tab or tap a chip to read the role.</p>
     </Intro>
     <Figure label={`${profile.name}'s experience drawn as an M.2 drive wired to the CPU. Each chip is a role: company, title, years and one result.`}

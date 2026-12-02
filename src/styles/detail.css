@@ -35,7 +35,8 @@
      swap; the cycle's lanes ride on it. The pane keeps a fixed height, so spare room below is just page. */
   .pane { position: relative; flex: 1; min-height: 0; border-top: 1px solid var(--rule); }
   .pg { position: absolute; inset: 0; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity .25s ease-out;
-    scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+    scrollbar-width: none; }
+  .pg::-webkit-scrollbar { display: none; }   /* a long part (PrivateCircle) still scrolls, without a bar */
   .pg.on { opacity: 1; pointer-events: auto; }
   .pg-intro { padding: 20px 12px 16px 0; }
   .pg-intro > :first-child { margin-top: 0; }

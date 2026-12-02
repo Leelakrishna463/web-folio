@@ -12,7 +12,7 @@ import NicCard from '../components/parts/NicCard.astro';
 import IconDefs from '../components/svg/IconDefs.astro';
 import { iconFor } from '../lib/icons';
 import { fingers } from '../lib/geom/edge';
-import { NIC, NIC_EDGE, emailLines, narrowFoot } from '../lib/nic';
+import { NIC, NIC_EDGE, narrowFoot } from '../lib/nic';
 import { getResource } from '../lib/api';
 import type { Pt } from '../lib/geom/path';
 import type { Detail } from '../lib/detail';
@@ -38,8 +38,8 @@ const lanes = fx.slice(first, first + 8).map((y, q) => (
       description={`Contact ${profile.name} by email. ${profile.status.text}.`}>
   <Stage>
     <Intro heading="Let's talk" lede={CHANNELS}>
-      <div class="mail" slot="fixed">
-        <a id="addr" href={`mailto:${EMAIL}`}>{emailLines(EMAIL).map((l, i) => <>{i > 0 && <wbr />}{l}</>)}</a>
+      <div class="mail" slot="fixed" style={`--chars: ${EMAIL.length}`}>
+        <a id="addr" href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <button class="btn small" type="button" data-copy-btn={EMAIL}>Copy</button>
       </div>
       <ul class="quick">
@@ -99,7 +99,8 @@ const lanes = fx.slice(first, first + 8).map((y, q) => (
 </script>
 
 <style>
-  .mail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 0; }
-  .mail a { font: 800 clamp(22px, 2.2vw, 28px)/1.2 var(--font); letter-spacing: -.01em; text-decoration: none; overflow-wrap: anywhere; color: var(--hot); }
+  /* the address stays on one line: it sizes down to fit the column (Archivo runs ~.54em a character at this weight) */
+  .mail { container-type: inline-size; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 0; }
+  .mail a { font: 800 min(28px, 100cqi / (var(--chars) * .56))/1.2 var(--font); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; color: var(--hot); }
   .mail a:hover { color: var(--red); }
 </style>
