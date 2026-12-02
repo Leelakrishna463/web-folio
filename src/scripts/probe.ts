@@ -1,4 +1,6 @@
 // Probing a drawing: hover, focus or tap a part (.pr[data-key]) and it lights, with every net that carries its key.
+// A clicked part is pinned: it stays up, and mouse hovers on the way to the pane leave it alone, until it is clicked
+// again or Escape clears it (keyboard focus still moves freely).
 // Each change is announced as a 'probe' event on the svg: { key, part, source }, source saying what caused it.
 // Port of design/ds/ds.js figure().
 
@@ -39,9 +41,12 @@ export function initProbe(svg: SVGSVGElement): Probe {
     show(pinned ?? key, source);
   }
 
+  // a mouse passing over a part previews it, unless a part is pinned
+  const hover = (key: string | null) => (e: PointerEvent) => { if (e.pointerType === 'mouse' && pinned == null) show(key, 'hover'); };
+
   parts.forEach((p, i) => {
-    p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(p.dataset.key!, 'hover'); });
-    p.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned, 'hover'); });
+    p.addEventListener('pointerenter', hover(p.dataset.key!));
+    p.addEventListener('pointerleave', hover(null));
     p.addEventListener('pointerdown', (e) => { pressedBy = e.pointerType; });
     p.addEventListener('focus', () => show(p.dataset.key!, 'focus'));
     p.addEventListener('blur', () => show(pinned, 'focus'));
@@ -56,8 +61,8 @@ export function initProbe(svg: SVGSVGElement): Probe {
   });
   // a part's own links drawn beside it (the graphics card's repo icons) keep that part lit while pointed at
   svg.querySelectorAll<SVGAElement>('a[data-of]').forEach((a) => {
-    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(a.dataset.of!, 'hover'); });
-    a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') show(pinned, 'hover'); });
+    a.addEventListener('pointerenter', hover(a.dataset.of!));
+    a.addEventListener('pointerleave', hover(null));
   });
   return { show, svg, get pinned() { return pinned; } };
 }

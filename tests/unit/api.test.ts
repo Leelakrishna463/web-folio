@@ -33,9 +33,9 @@ describe('getResource (local JSON)', () => {
     expect((await getResource('projects')).projects).toHaveLength(3);
   });
 
-  it('about: the seven fact pins', async () => {
+  it('about: the five fact pins', async () => {
     expect((await getResource('about')).pins.map((p) => p.label)).toEqual(
-      ['PYTHON', 'POSTGRESQL', 'APIS', 'EMAIL', 'RÉSUMÉ', '~5 YEARS', 'IST UTC+5:30']);
+      ['SOFTWARE ENGINEER', 'COMPETITIVE PROGRAMMER', 'IST UTC+5:30', 'HOME LAB DEVELOPER', 'SELF HOSTING']);
   });
 });
 

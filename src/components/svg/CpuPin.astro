@@ -13,7 +13,7 @@ interface Props {
   len: number; depth: number;
   num: number;
   /** a fact pin */
-  fact?: { key: string; name: string; label: string; href?: string; size: number; run?: number };
+  fact?: { key: string; name: string; label: string; href?: string; size: number; run?: number; wrap?: number };
   /** a bare pin's trace, from the lead's end */
   trace?: { to: Pt[]; seed: number; inward?: boolean; via?: boolean };
 }
@@ -25,6 +25,14 @@ const run = fact?.run;
 const end: Pt = run != null ? [ex + ox * (run + 8), ey + oy * (run + 8)] : [ex, ey];
 const lx = end[0] + ox * 8, ly = end[1] + oy * 8;
 const anchor = side === 'l' || side === 'b' ? 'end' : 'start';
+// a long name breaks onto lines of at most `wrap` characters, at spaces or a " · ", centred on the pin
+const words = fact?.wrap ? fact.name.split(/\s+·\s+|\s+/) : [fact?.name ?? ''];
+const rows = words.reduce<string[]>((a, w) => {
+  const last = a.at(-1);
+  if (last != null && fact?.wrap && last.length + 1 + w.length <= fact.wrap) a[a.length - 1] = `${last} ${w}`; else a.push(w);
+  return a;
+}, []);
+const lh = (fact?.size ?? 0) * 1.1;
 ---
 {fact ? (
   <Probe key={fact.key} label={fact.label} href={fact.href}>
@@ -35,7 +43,8 @@ const anchor = side === 'l' || side === 'b' ? 'end' : 'start';
       <circle cx={ex + ox * (run + 4)} cy={ey + oy * (run + 4)} r="4" class="sock" />
     </>}
     <text x={lx} y={ly} font-size={fact.size} text-anchor={anchor} dominant-baseline="central" class="lab out pintag"
-          transform={oy ? `rotate(-90 ${lx} ${ly})` : undefined}>{fact.name}</text>
+          transform={oy ? `rotate(-90 ${lx} ${ly})` : undefined}>{rows.length === 1 ? fact.name
+      : rows.map((r, i) => <tspan x={lx} dy={i ? lh : -lh * (rows.length - 1) / 2}>{r}</tspan>)}</text>
   </Probe>
 ) : (
   <g>

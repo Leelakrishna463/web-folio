@@ -22,7 +22,7 @@
         },
         {
           "name": "C++",
-          "load": 1
+          "load": 2
         },
         {
           "name": "JavaScript",
@@ -50,15 +50,15 @@
         },
         {
           "name": "Flask",
-          "load": "[level]"
+          "load": 2
         },
         {
           "name": "Celery",
-          "load": "[level]"
+          "load": 3
         },
         {
           "name": "pytest",
-          "load": "[level]"
+          "load": 3
         }
       ]
     },
@@ -68,13 +68,13 @@
       "short": "DATA",
       "chips": [
         {
+          "name": "PostgreSQL",
+          "load": 3
+        },
+        {
           "name": "MongoDB",
           "load": 3,
           "note": "120M-record jobs at PrivateCircle."
-        },
-        {
-          "name": "PostgreSQL",
-          "load": 2
         },
         {
           "name": "Redis",
@@ -102,19 +102,19 @@
         },
         {
           "name": "Kubernetes",
-          "load": "[level]"
+          "load": 1
         },
         {
           "name": "Nginx",
-          "load": "[level]"
+          "load": 2
         },
         {
           "name": "Ansible",
-          "load": "[level]"
+          "load": 1
         },
         {
           "name": "Git",
-          "load": "[level]"
+          "load": 3
         }
       ]
     }

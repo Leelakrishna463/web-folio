@@ -112,6 +112,30 @@ test.describe('desktop', () => {
     await expect(page.locator('[data-pane-part]')).toContainText('ALPHA PART');
   });
 
+  test('a clicked part holds the pane while the mouse crosses other parts', async ({ page }) => {
+    await page.goto('/fixture');
+    await page.locator('svg.wide [data-key="alpha"]').click();
+    await page.locator('svg.wide [data-key="beta"]').hover();   // passing over a part on the way to the pane
+    await expect(page.locator('svg.wide [data-key="beta"]')).not.toHaveClass(/\bon\b/);
+    await expect(page.locator('[data-pane-part]')).toContainText('ALPHA PART');
+    await page.locator('[data-pane]').hover();
+    await expect(page.locator('[data-pane-part]')).toContainText('ALPHA PART');
+  });
+
+  test('the cycle never replaces a clicked part', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/fixture');
+    await page.locator('svg.wide [data-key="beta"]').click();
+    await page.locator('[data-pane-part]').click();   // a click in the pane to read it takes focus off the part
+    await page.mouse.move(2, 2);
+    for (let s = 0; s < 20; s++) {   // past the hand-back (6 s) and several cycle steps, checked every second
+      await page.clock.runFor(1000);
+      await expect(page.locator('svg.wide .pr.on')).toHaveCount(1);
+      await expect(page.locator('svg.wide [data-key="beta"]')).toHaveClass(/\bon\b/);
+      await expect(page.locator('[data-pane-part]')).toContainText('BETA PART');
+    }
+  });
+
   test('screen readers hear a part on focus, not on every hover or tour step', async ({ page }) => {
     await page.goto('/fixture');
     await expect(page.locator('svg.wide .pr.on')).toHaveCount(1, { timeout: 10000 });

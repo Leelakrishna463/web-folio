@@ -1,16 +1,69 @@
 {
   "intro": {
     "heading": "Hello there!",
-    "lede": "I'm Leelakrishna (Lee) Thiyagarajan, a software engineer from Bengaluru who loves designing systems that perform at scale. I'm also a keen competitive programmer.",
-    "points": ["5 years in backend engineering", "Python · Django · PostgreSQL · Redis", "Open to senior backend roles · IST (UTC+5:30)"]
+    "lede": "I'm Leelakrishna (Lee) Thiyagarajan, a software engineer from Bengaluru who loves designing systems that perform at scale. I'm also a keen competitive programmer.",
+    "points": [
+      "5 years in backend engineering",
+      "Python · Django · PostgreSQL · Redis",
+      "Open to senior backend roles · IST (UTC+5:30)"
+    ]
   },
   "pins": [
-    {"id": "python", "label": "PYTHON", "name": "Python", "type": "I/O", "lines": ["Core language.", "Expert; used daily with Django."]},
-    {"id": "postgresql", "label": "POSTGRESQL", "name": "PostgreSQL", "type": "I/O", "lines": ["Relational database I work with comfortably.", "Day to day, I work in MongoDB."]},
-    {"id": "apis", "label": "APIS", "name": "APIs", "type": "Output", "lines": ["I build the APIs, data models and background jobs behind products."]},
-    {"id": "email", "label": "EMAIL", "name": "Email", "type": "I/O", "lines": ["Email first; LinkedIn, GitHub and Codeforces too."], "action": {"text": "Click to open contact", "href": "/contact"}},
-    {"id": "resume", "label": "RÉSUMÉ", "name": "Résumé", "type": "Output", "lines": ["Résumé as a PDF."], "action": {"text": "Click to download", "href": "#"}},
-    {"id": "years", "label": "~5 YEARS", "name": "~5 years", "type": "Clock", "lines": ["~5 years in backend engineering."]},
-    {"id": "timezone", "label": "IST UTC+5:30", "name": "Time zone", "type": "Clock", "lines": ["India Standard Time, UTC+5:30."]}
+    {
+      "id": "engineer",
+      "label": "SOFTWARE ENGINEER",
+      "name": "Software Engineer",
+      "type": "Output",
+      "lines": [
+        "Software engineer by profession; builder of efficient systems by passion.",
+        "~3 years at Decathlon on the UK project, where I learned to ship features right.",
+        "2+ years at PrivateCircle, where I learned to ship them fast."
+      ]
+    },
+    {
+      "id": "competitive",
+      "label": "COMPETITIVE PROGRAMMER",
+      "name": "Competitive Programmer",
+      "type": "I/O",
+      "lines": [
+        "Competitive programming is my hobby: I never pass up a good problem.",
+        "~600 problems solved across CodeChef and Codeforces; rated 1576 on CodeChef.",
+        "Getting a little better every day."
+      ],
+      "action": {
+        "text": "Click to open Codeforces",
+        "href": "https://codeforces.com/profile/lee_463"
+      }
+    },
+    {
+      "id": "timezone",
+      "label": "IST UTC+5:30",
+      "name": "IST (UTC+5:30)",
+      "type": "Clock",
+      "lines": [
+        "Born in Chennai, where I grew up and studied.",
+        "My career brought me to Bengaluru, where I'm based today."
+      ]
+    },
+    {
+      "id": "homelab",
+      "label": "HOME LAB DEVELOPER",
+      "name": "Home lab developer",
+      "type": "I/O",
+      "lines": [
+        "I build things for myself, then break them on purpose to learn how they work.",
+        "Built a project around detachable data and attachable infrastructure."
+      ]
+    },
+    {
+      "id": "selfhosting",
+      "label": "SELF HOSTING",
+      "name": "Self-hosting",
+      "type": "I/O",
+      "lines": [
+        "Self-hosting is my go-to for cutting out external dependencies.",
+        "Running now: Vaultwarden for passwords, Dockhand, Caddy with dynamic DNS, and Jellyfin for media."
+      ]
+    }
   ]
 }

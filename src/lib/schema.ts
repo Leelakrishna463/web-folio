@@ -27,7 +27,7 @@ export const profileSchema = z.object({
 });
 
 // the drawings place these by name (about.astro), so only these exist
-export const ABOUT_PINS = ['python', 'postgresql', 'apis', 'email', 'resume', 'years', 'timezone'] as const;
+export const ABOUT_PINS = ['engineer', 'competitive', 'timezone', 'homelab', 'selfhosting'] as const;
 
 export const aboutSchema = z.object({
   /** the About page's own intro: its greeting heading, paragraph and up to four short points, separate from the Overview's */

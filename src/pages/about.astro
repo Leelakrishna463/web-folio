@@ -16,11 +16,11 @@ const [profile, about] = await Promise.all([getResource('profile'), getResource(
 // where each fact pin sits on the package: wide is a QFP-48 (12 a side), narrow a TSSOP-24 (12 down each side)
 type Side = 'l' | 'r' | 't' | 'b';
 type Pin = (typeof ABOUT_PINS)[number];
-const WIDE: Record<Pin, [Side, number]> = { python: ['l', 3], postgresql: ['l', 8], apis: ['b', 6], email: ['r', 2], resume: ['r', 6], years: ['r', 9], timezone: ['t', 4] };
-const NARROW: Record<Pin, [Side, number]> = { python: ['l', 2], postgresql: ['l', 5], apis: ['l', 8], email: ['r', 2], resume: ['r', 4], years: ['r', 7], timezone: ['r', 9] };
+const WIDE: Record<Pin, [Side, number]> = { engineer: ['l', 3], competitive: ['l', 8], timezone: ['t', 4], homelab: ['r', 5], selfhosting: ['b', 6] };
+const NARROW: Record<Pin, [Side, number]> = { engineer: ['l', 2], competitive: ['l', 7], timezone: ['r', 3], homelab: ['r', 8], selfhosting: ['l', 10] };
 // how far each fact pin runs out to its socket: lengths differ widely, so no two sockets line up
-const RUN: Record<Pin, number> = { python: 70, postgresql: 8, apis: 10, email: 64, resume: 6, years: 36, timezone: 20 };
-const pins = about.pins.map((p) => (p.id === 'resume' && p.action ? { ...p, action: { ...p.action, href: profile.resumeUrl } } : p));
+const RUN: Record<Pin, number> = { engineer: 40, competitive: 8, timezone: 20, homelab: 6, selfhosting: 6 };
+const pins = about.pins;
 
 // pin numbers run anticlockwise from pin 1 at the top of the left side
 const numOf = (pos: [Side, number], perSide: Side[]) => perSide.indexOf(pos[0]) * 12 + pos[1] + 1;

@@ -49,7 +49,7 @@ if (mode === 'wide') {
   };
 } else {
   const bx = 95, by = 16, bw = 170, bh = 560, np = 12, p2 = (bh - 60) / (np - 1);
-  len = 12; depth = 27; size = 12.5; sizeTB = 12.5;
+  len = 12; depth = 27; size = 11.5; sizeTB = 11.5;
   geom = { pkg: [bx, by, bw, bh], cavity: [bx + 24, by + 24, bw - 48, bh - 48], die: [130, by + 34, 100, bh - 68], dot: [bx + 12, by + 12], dotR: 3.5,
     notch: `M${bx + bw / 2 - 12} ${by}a12 12 0 0 0 24 0` };
   for (let i = 0; i < np; i++) pinsOut.push({ side: 'l', i, x: bx, y: by + 30 + i * p2 });
@@ -67,7 +67,7 @@ const [dx, dy, dw, dh] = geom.die;
   const e: Pt = [pp.x + ox * len, pp.y + oy * len];
   return p
     ? <CpuPin side={pp.side} x={pp.x} y={pp.y} len={len} depth={depth} num={num}
-              fact={{ key: p.id, name: p.label, label: label(p, num), href: p.action?.href, size: tb ? sizeTB : size, run: mode === 'wide' ? runs[p.id] : undefined }} />
+              fact={{ key: p.id, name: p.label, label: label(p, num), href: p.action?.href, size: tb ? sizeTB : size, run: mode === 'wide' ? runs[p.id] : undefined, wrap: mode === 'narrow' ? 11 : undefined }} />
     : (() => { const r = route(pp.side, pp.i, e);
         return <CpuPin side={pp.side} x={pp.x} y={pp.y} len={len} depth={depth} num={num}
                        trace={r && { ...r, seed: (pp.i * 7 + 'ltrb'.indexOf(pp.side) * 3) % 10, inward: pp.i % 2 === 1 }} />; })();

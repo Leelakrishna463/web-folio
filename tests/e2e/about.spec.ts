@@ -8,7 +8,9 @@ test('renders every fact from the API data', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText(about.intro.heading);
   for (const s of [about.intro.lede, ...about.intro.points]) await expect(page.locator('.intro')).toContainText(s);
   const chip = page.locator('svg[data-figure]:visible');
-  for (const p of about.pins) await expect(chip).toContainText(p.label);
+  // the phone chip breaks long names onto lines (at spaces and " · "), so match the words in order
+  const words = (l: string) => new RegExp(l.split(/\s+·\s+|\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s*'));
+  for (const p of about.pins) await expect(chip).toContainText(words(p.label));
   for (const p of about.pins) for (const l of p.lines) await expect(page.locator('ul.sr')).toContainText(l);
   for (const w of profile.role.toUpperCase().split(' ')) await expect(chip).toContainText(w);   // the narrow die stacks the words
 });
@@ -44,8 +46,8 @@ test.describe('phone', () => {
 
   test('tapping a pin fills the panel', async ({ page }) => {
     await page.goto('/about');
-    await page.locator('svg.narrow [data-key="python"]').tap();
-    await expect(page.locator('[data-panel]')).toContainText('Python');
-    await expect(page.locator('[data-panel]')).toContainText('Core language.');
+    await page.locator('svg.narrow [data-key="engineer"]').tap();
+    await expect(page.locator('[data-panel]')).toContainText('Software Engineer');
+    await expect(page.locator('[data-panel]')).toContainText('~5 years in backend engineering.');
   });
 });

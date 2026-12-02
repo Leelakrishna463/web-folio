@@ -21,7 +21,7 @@
         "TypeScript"
       ],
       "problem": "A portfolio that shows how I build, not just what I list.",
-      "fix": "Content served as versioned JSON, schema-checked at build time; CI runs types, unit, e2e and Lighthouse.",
+      "fix": "Developed with Claude, Content served as versioned JSON, schema-checked at build time; CI runs types, unit, e2e and Lighthouse.",
       "result": "~9 KB of client JS, every change CI-tested",
       "repo": "https://github.com/Leelakrishna463/web-folio"
     },
