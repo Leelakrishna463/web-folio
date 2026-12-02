@@ -48,6 +48,6 @@ test.describe('phone', () => {
     await page.goto('/about');
     await page.locator('svg.narrow [data-key="engineer"]').tap();
     await expect(page.locator('[data-panel]')).toContainText('Software Engineer');
-    await expect(page.locator('[data-panel]')).toContainText('~5 years in backend engineering.');
+    await expect(page.locator('[data-panel]')).toContainText(about.pins.find((p) => p.id === 'engineer')!.lines[0]);
   });
 });

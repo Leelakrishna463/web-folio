@@ -19,7 +19,6 @@ import { columnHeight, columnLines, iconAt, repoOf, resultLines, vramHeight, COL
 import Icon from '../components/svg/Icon.astro';
 import IconDefs from '../components/svg/IconDefs.astro';
 import { getResource } from '../lib/api';
-import { countWord } from '../lib/text';
 import type { Pt } from '../lib/geom/path';
 import type { Detail } from '../lib/detail';
 
@@ -90,7 +89,7 @@ const narrowBuses = list.map((p, i) => {
 <Base title={`${profile.name}'s projects · typical application`} glowAt="56% 50%" current="projects" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s projects, drawn as a graphics card: the GPU renders each project into its own memory chip.`}>
   <Stage>
-    <Intro heading="Projects" role={`${countWord(list.length)} projects shipped`}
+    <Intro heading="Projects"
            lede="Things I've built. The GPU renders each project into its own memory chip.">
       <p class="more">Every chip reads the same way: the problem, what I did, and the result.</p>
       <p class="hint">Hover, tab or tap a memory chip to read the project.</p>

@@ -40,7 +40,7 @@ const narrowEnd = NARROW.at(skills.modules.length - 1) + NARROW.h(skills.modules
 <Base title={`${profile.name}'s skills · memory organization`} glowAt="58% 52%" current="skills" resumeUrl={profile.resumeUrl}
       description={`${profile.name}'s skills, drawn as four memory modules: every chip is a skill.`}>
   <Stage>
-    <Intro heading="Skills" role={`Strongest: ${skills.strongest.join(', ')}`}
+    <Intro heading="Skills"
            lede="What's loaded in memory. Four modules, one skill group each, and every chip is a skill.">
       <ul class="legend" aria-label="Load marking">
         {([3, 2, 1] as const).map((n) => (

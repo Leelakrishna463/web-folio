@@ -7,7 +7,6 @@ const chips = skills.modules.flatMap((m) => m.chips);
 test('renders every fact from the API data', async ({ page }) => {
   await page.goto('/skills');
   await expect(page.locator('h1')).toHaveText('Skills');
-  for (const s of skills.strongest) await expect(page.locator('.intro')).toContainText(s);
   for (const l of Object.values(skills.loadLegend)) await expect(page.locator('.intro')).toContainText(l);
   const fig = page.locator('svg[data-figure]:visible');
   for (const m of skills.modules) await expect(fig).toContainText(m.group.toUpperCase());
@@ -29,11 +28,11 @@ test.describe('desktop', () => {
     await expect(page.locator('svg.wide .trace')).toHaveCount(24);
   });
 
-  test('a skill without a level yet says [level] in the pane', async ({ page }) => {
+  test("a skill's level reads in words in the pane", async ({ page }) => {
     await page.goto('/skills');
     await page.locator('svg.wide [aria-label^="Flask,"]').hover();
     await expect(page.locator('[data-pane-part]')).toContainText('Flask');
-    await expect(page.locator('[data-pane-part]')).toContainText('[level]');
+    await expect(page.locator('[data-pane-part]')).toContainText('Proficient');
   });
 
   test('every part shows in the pane, which never moves', async ({ page }) => {

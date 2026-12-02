@@ -18,9 +18,9 @@ describe('getResource (local JSON)', () => {
     expect(skills.loadLegend).toEqual({ 1: 'Familiar', 2: 'Proficient', 3: 'Expert' });
   });
 
-  it('skills: keeps a [level] placeholder as is', async () => {
+  it('skills: every skill has a level (1 Familiar, 2 Proficient, 3 Expert)', async () => {
     const skills = await getResource('skills');
-    expect(skills.modules.flatMap((m) => m.chips).find((c) => c.name === 'Flask')?.load).toBe('[level]');
+    for (const c of skills.modules.flatMap((m) => m.chips)) expect([1, 2, 3]).toContain(c.load);
   });
 
   it('experience: oldest first, the current role last with no end and on the controller', async () => {

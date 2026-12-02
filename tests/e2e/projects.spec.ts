@@ -25,8 +25,10 @@ test.describe('desktop', () => {
     await page.goto('/projects');
     await page.locator('svg.wide').hover({ position: { x: 2, y: 2 } });
     await page.locator(`svg.wide [data-key="${list[1].id}"]`).hover();
-    await expect(page.locator(`svg.wide .net.live[data-net~="${list[1].id}"]`)).toHaveCount(3);
-    await expect(page.locator(`svg.wide .net.live[data-net~="${list[0].id}"]`)).toHaveCount(0);
+    // its own 8-lane bus lights, with the 8 host lanes every project shares; another project's own bus stays dark
+    await expect(page.locator(`svg.wide .net.live[data-net="${list[1].id}"]`)).toHaveCount(8);
+    await expect(page.locator(`svg.wide .net.live[data-net~="${list[1].id}"]`)).toHaveCount(16);
+    await expect(page.locator(`svg.wide .net.live[data-net="${list[0].id}"]`)).toHaveCount(0);
   });
 
   test('every part shows in the pane, which never moves', async ({ page }) => {
