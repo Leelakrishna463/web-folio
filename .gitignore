@@ -37,3 +37,19 @@ next-env.d.ts
 
 # vscode
 /.vscode/*
+# brainstorm + plan workspaces
+.superpowers/
+
+# astro
+/dist/
+/.astro/
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+# lighthouse
+/.lighthouseci/
+
+# agent worktrees
+.claude/worktrees/

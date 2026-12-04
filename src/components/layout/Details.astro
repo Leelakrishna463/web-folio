@@ -1,0 +1,28 @@
+---
+// What every probe-able part says. Each item becomes a <template> the details pane (desktop) and the detail panel (phone)
+// fill from, plus a visually hidden list so screen readers and no-JS readers get every fact.
+import { runs, plainText, type Detail } from '../../lib/detail';
+import { filled } from '../../lib/level';
+interface Props { items: Detail[]; label: string }
+const { items, label } = Astro.props;
+---
+{items.map((it) => (
+  <template data-detail={it.key}>
+    <div class="dt-hd">
+      {it.tag && <span class="dt-tag">{it.tag}</span>}
+      <b>{it.title}</b>
+      {it.meta && <span class="dt-meta">{it.meta}</span>}
+    </div>
+    <div class="dt-bd">
+      {it.rows.map((r) =>
+        'list' in r ? <ul class="dt-list">{r.list.map((s) => <li>{runs(s).map((x) => (x.b ? <strong>{x.t}</strong> : x.t))}</li>)}</ul>
+        : 'small' in r ? <p class="dt-small">{r.small}</p>
+        : 'act' in r ? <p class="dt-act">{r.act} →</p>
+        : 'load' in r ? <p class="dt-load"><span class="sq" aria-hidden="true">{[1, 2, 3].map((n) => <i class={n <= filled(r.load) ? 'f' : undefined} />)}</span>{r.text}</p>
+        : <p>{runs(r.text).map((x) => (x.b ? <strong>{x.t}</strong> : x.t))}</p>)}
+    </div>
+  </template>
+))}
+<ul class="sr" aria-label={label}>
+  {items.map((it) => <li>{plainText(it)}</li>)}
+</ul>

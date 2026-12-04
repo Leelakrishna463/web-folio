@@ -1,0 +1,114 @@
+/* the drawings: every line and letter in one amber; parts glow when probed, nets light, packets run.
+   Ported from design/ds/ds.css + dark.css. */
+
+/* ---- figure: a wide build, and a narrow build for phones ---- */
+.fig { margin: 0; min-width: 0; }
+.fig .canvas { position: relative; flex: 1; min-height: 0; }
+.fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fig svg.narrow { display: none; }
+@media (min-width: 900px) { .fig svg.wide { height: 100%; } }
+@media (max-width: 640px) {
+  .fig svg.wide:has(+ svg.narrow) { display: none; }
+  .fig svg.narrow { display: block; }
+}
+
+/* ---- strokes and fills ---- */
+svg text { font-family: var(--font); fill: var(--ink); }
+svg .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: miter; }
+svg .thin { fill: none; stroke: var(--ink); stroke-width: 1; }
+svg .thin.cap { fill: color-mix(in oklab, var(--neon) 14%, var(--shade)); stroke: var(--ink-2); }   /* an SMD capacitor on a package */
+svg .pin { fill: none; stroke: var(--ink); stroke-width: 1.6; filter: drop-shadow(0 0 2px var(--neon)); }
+svg .body { fill: var(--shade); stroke: var(--ink); stroke-width: 1.6; }
+svg .paper { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+svg .ink { fill: var(--ink); }
+svg .dash { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .gold { fill: none; stroke: var(--ink); stroke-width: 1; }
+svg .pkg, svg .pcb { filter: drop-shadow(0 0 3px color-mix(in oklab, var(--neon) 45%, transparent)); }
+svg .fill { fill: transparent; }
+svg .via { fill: var(--ground); stroke: var(--ink-2); stroke-width: 1.4; }
+svg .hole { fill: var(--ground); stroke: var(--ink); stroke-width: 1.2; }
+svg .ico { fill: var(--ink); }   /* a brand icon (Icon.astro) */
+svg .ico-djangorest { stroke: var(--ink); stroke-width: 2.5; }   /* DRF's wordmark is hairline outlines: thicken them */
+svg .repo { cursor: pointer; outline: none; }   /* a part's own link on the Overview: a project's repo, the NIC's email and profiles */
+svg .repo:hover .ico, svg .repo:focus-visible .ico { fill: var(--hot); filter: var(--glow); }
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }   /* an opening cut into a part, e.g. a jack's mouth */
+
+/* ---- lettering ---- */
+svg .lt { font-weight: 700; font-stretch: 82%; letter-spacing: .02em; }
+svg .lab { font-weight: 600; font-stretch: 75%; letter-spacing: .03em; }
+svg .mk { font-weight: 500; font-stretch: 90%; }
+svg .num { font-weight: 500; font-stretch: 75%; fill: var(--ink-2); }
+svg .num.yr { font-weight: 600; font-stretch: 82%; letter-spacing: .03em; fill: var(--ink); }   /* the drive's years: full ink, read at a glance */
+svg .tag { fill: var(--ink); }
+svg .tag .des { fill: var(--ink-2); font-weight: 600; }
+
+/* ---- edge connectors ---- */
+svg .tab { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: miter; }
+svg .tabfill { fill: var(--paper); }
+svg .finger { fill: var(--ink); }
+svg .keyslot { fill: var(--ground); stroke: var(--ink); stroke-width: 1.6; }   /* the key notch, cut clean through the board */
+
+/* ---- LEDs ---- */
+svg .led { fill: var(--ink); }
+svg .led.ok { fill: var(--ok); }
+svg .led.blink { animation: led 3.2s steps(1, end) infinite; }
+@keyframes led { 0%, 62% { opacity: 1; } 63%, 70% { opacity: .15; } 71%, 80% { opacity: 1; } 81%, 86% { opacity: .15; } }
+
+/* ---- lit parts: 3 glows like a die, 2 is softer, 1 stays dim; a die powers on once ---- */
+svg .l3 .body { fill: color-mix(in oklab, var(--neon) 16%, var(--paper)); filter: drop-shadow(0 0 7px color-mix(in oklab, var(--neon) 40%, transparent)); }
+svg .l3 .lt { fill: var(--hot); }
+svg .l2 .body { fill: color-mix(in oklab, var(--neon) 7%, var(--paper)); }
+svg .die { fill: color-mix(in oklab, var(--neon) 8%, var(--paper)); filter: drop-shadow(0 0 5px color-mix(in oklab, var(--neon) 18%, transparent));
+  animation: on 1.1s ease-out .9s both; }
+svg .mark text { animation: on 1.1s ease-out 1s both; }
+svg .mark .lt { fill: var(--hot); }
+@keyframes on { 0% { opacity: .15; } 40% { opacity: .9; } 50% { opacity: .4; } 100% { opacity: 1; } }
+/* always lit: the Overview's CPU, a normal dark chip whose outline keeps a soft glow */
+svg .lit .body { filter: drop-shadow(0 0 7px color-mix(in oklab, var(--neon) 40%, transparent)); }
+/* lettering inside a part takes --part-text (.lt in the list lifts this over the lit-part lettering rules above).
+   .silk: a label printed on a part but drawn outside its probe group */
+svg :is(.pr, .mark) :is(text, tspan, .lt), svg text.silk { fill: var(--part-text); }
+
+/* ---- probe-able parts: a probed part lifts with a glow and keeps its own colours ---- */
+svg .pr { cursor: pointer; outline: none; transition: filter .2s ease-out; pointer-events: bounding-box; }   /* the whole part is the target, gaps included */
+svg .pr.on { filter: var(--glow); }
+svg .pr:focus-visible { filter: var(--glow); }
+svg .pr:focus-visible .body, svg .pr:focus-visible .paper { stroke: var(--red); stroke-width: 2; }
+
+/* ---- nets: a lit net is the carrier, a deeper amber; its packets are the board's full amber and glow ---- */
+svg .net { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-linejoin: miter; }
+svg .net.over { stroke: none; }   /* a bus net drawn over copper: invisible until lit */
+svg .net.live { stroke: var(--carrier); stroke-width: 1.8; }
+svg .bits { fill: none; stroke: var(--neon); stroke-width: 3; stroke-linecap: butt; opacity: 0; pointer-events: none;
+  transition: opacity .2s var(--ease-out); }
+/* no filter on moving bits: a drop-shadow re-rendered every frame on 32 lanes dropped CPU hover to ~20 fps */
+svg .bits.live { opacity: 1; animation: bits var(--bitdur, 5s) linear infinite; }
+svg .bits.lane.live { animation-direction: reverse; }   /* a bus transmits into the CPU */
+@keyframes bits { to { stroke-dashoffset: var(--bitlen, -216px); } }
+
+/* ---- copper: resting traces draw outward once; now and then a blip runs along one (scripts/blips.ts) ---- */
+svg .trace { fill: none; stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 3000; stroke-dashoffset: 3000;
+  animation: out 2.4s cubic-bezier(.4, 0, .2, 1) .3s forwards; }
+@keyframes out { to { stroke-dashoffset: 0; } }
+svg .blip { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 3px var(--neon)); }
+
+/* ---- the rest of the board, blurred behind; hidden on phones ---- */
+svg .brd { opacity: .38; filter: blur(2px); transition: opacity .25s ease-out, filter .25s ease-out; }
+svg .brd:hover, svg .brd:focus-visible { opacity: .9; filter: none; outline: none; }
+@media (max-width: 640px) { svg .brd { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  svg .pr, svg .brd, svg .bits { transition: none; }
+  svg .die, svg .mark text, svg .trace, svg .led.blink, svg .bits.live { animation: none; }
+  svg .trace { stroke-dashoffset: 0; }
+  svg .blip { display: none; }
+}
+
+/* ---- a fact pin's socket: ---() ---- */
+svg .sock { fill: var(--ground); stroke: var(--ink); stroke-width: 1.6; transition: fill .15s ease-out; }
+svg .pr.on .sock { fill: var(--red); stroke: var(--red); }
+
+/* ---- a screw in its notch ---- */
+svg .screw { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+svg .hex { fill: none; }   /* a timing diagram's data-valid segment; lights with its role */
+svg .hex.live { stroke: var(--ink); stroke-width: 1.6; filter: var(--glow); }   /* lit, it glows as its chip does (a chip outline, svg .pr.on); the title in it stays crisp */

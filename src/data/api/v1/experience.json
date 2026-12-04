@@ -1,0 +1,52 @@
+{
+  "roles": [
+    {
+      "id": "r1",
+      "kind": "NAND",
+      "company": "embedUR Systems",
+      "title": "Software Engineering Intern",
+      "from": "Apr 2021",
+      "to": "Dec 2021",
+      "impact": "Fixed issues on Cisco access points built on Qualcomm chipsets, and cut support resolution times.",
+      "highlights": [
+        "Developed and supported software for Cisco access points built on Qualcomm chipsets, designing fixes for issues raised by Cisco's teams.",
+        "Worked on virtual access points (VAPs) and platform-independent chipset code.",
+        "Brought down resolution times for support incidents."
+      ]
+    },
+    {
+      "id": "r2",
+      "kind": "NAND",
+      "company": "Decathlon Technology UK",
+      "title": "Software Engineer, Backend",
+      "from": "Jan 2022",
+      "to": "Sep 2024",
+      "impact": "Order processing API in Django, DRF and Celery, 60% faster; services that added £1M to 2022 turnover.",
+      "highlights": [
+        "Built backend services for Decathlon's e-commerce platform, which added **£1M** to turnover in 2022.",
+        "Built the order processing API in Django, DRF and Celery, making order processing **60% faster**.",
+        "Moved new marketplace integrations onto Apache Airflow workflows, improving their reliability by **90%**.",
+        "Streamed order events through Confluent Kafka with **99.9%** delivery accuracy.",
+        "Built a stock manager service with Flask and Redis that **halved** stock update time.",
+        "Distributed product offers through FastAPI and Google Firestore, improving system efficiency by **90%**."
+      ]
+    },
+    {
+      "id": "r3",
+      "kind": "CTRL",
+      "company": "PrivateCircle",
+      "title": "Software Engineer",
+      "from": "Sep 2024",
+      "to": null,
+      "impact": "A 120M-record MongoDB job from 20 min to 5 s; slow APIs from 65 s to 4 s.",
+      "highlights": [
+        "Built a workflow that sends a client updates on companies' funding rounds, growing revenue from that client **3×**.",
+        "Added a caching layer in MongoDB behind slow REST APIs, cutting response time from **65 s to 4 s**.",
+        "Built a rule engine that filters out already-processed filings resurfacing in the MCA v2 → v3 document migration, so users get only genuine company updates: **100% correct, zero false positives**.",
+        "Integrated Google Vertex AI for document parsing, pulling more from each filing and raising revenue per update by **10%**.",
+        "Built a filtering job over **120M** MongoDB records that splits work across processes with Python multiprocessing, taking it from **20 min to 5 s**.",
+        "Built custom AI agent skills that resolve PDF parsing issues, part of the team's in-house AI tooling alongside plugins and an MCP server."
+      ]
+    }
+  ]
+}

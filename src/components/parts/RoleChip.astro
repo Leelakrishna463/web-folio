@@ -1,0 +1,28 @@
+---
+// A NAND chip (or the controller, for the current role) on the drive, lettered with one role: company, title and the
+// result. The years run on the ruler under the drive. Every chip sits on the grid the page hands it (lib/role-chip.ts):
+// company names share one size and one baseline (a two-line name rises above it), and the title, rule and result start
+// at the same height in every chip, so the three read as rows across the drive.
+import Chip from '../svg/Chip.astro';
+import { chipText, companySize, rows, RC, type ChipGrid } from '../../lib/role-chip';
+import type { Role } from '../../lib/schema';
+// grid: the rows shared with the chips beside it (the wide drive); without one, the chip lays out its own lines.
+// h: a height to stand at when taller than its lettering needs (the narrow drive's chips all stand one height).
+// coSize: the company size shared with the other chips when there is no grid (the narrow drive).
+interface Props { role: Role; lit: 1 | 2 | 3; x: number; y: number; w: number; grid?: ChipGrid; h?: number; coSize?: number }
+const { role: r, lit, x, y, w } = Astro.props;
+const now = r.to == null, years = `${r.from} – ${r.to ?? 'now'}`, tx = x + RC.PAD;
+const coSize = Astro.props.grid?.coSize ?? Astro.props.coSize ?? companySize([r], w - 2 * RC.PAD);
+const t = chipText(r, w - 2 * RC.PAD, 5, coSize);
+const grid = Astro.props.grid ?? { coSize, coRows: t.company.length, titleRows: t.title.length, bodyRows: t.body.length };
+const at = rows(grid);
+const coY = (k: number) => y + at.coLast - (t.company.length - 1 - k) * (coSize + 3);
+---
+<Chip x={x} y={y} w={w} h={Math.max(at.height, Astro.props.h ?? 0)} pins={now ? 'tblr' : 'tb'} pitch={8} len={4} lit={lit}
+      probe={{ key: r.id, label: `${r.title} at ${r.company}, ${years}. ${r.impact}` }}>
+  {now && <text x={x + w - RC.PAD} y={y + 22} font-size="11" text-anchor="end" class="lab">CURRENT</text>}
+  {t.company.map((l, k) => <text x={tx} y={coY(k)} font-size={coSize} class="lt">{l}</text>)}
+  {t.title.map((l, k) => <text x={tx} y={y + at.title + k * (RC.TITLE + 4)} font-size={RC.TITLE} class="mk role-title">{l}</text>)}
+  <path d={`M${tx} ${y + at.rule}H${x + w - RC.PAD}`} class="thin in" />
+  {t.body.map((l, i) => <text x={tx} y={y + at.body + i * RC.LH} font-size={RC.BODY} class="mk">{l}</text>)}
+</Chip>

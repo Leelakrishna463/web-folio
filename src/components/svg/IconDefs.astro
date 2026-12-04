@@ -1,0 +1,16 @@
+---
+// The page's brand icons, defined once as symbols that every <Icon> (in the wide and the narrow build) reuses. Kept out
+// of both drawings so hiding one build never hides the definitions.
+import { ICONS } from '../../lib/icons';
+interface Props { names: string[] }
+const names = [...new Set(Astro.props.names)].filter((n) => n in ICONS);
+---
+{names.length > 0 && (
+  <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    {names.map((n) => (
+      <symbol id={`i-${n}`} viewBox={(ICONS[n].box ?? [0, 0, ICONS[n].vb, ICONS[n].vb]).join(' ')}>
+        {ICONS[n].d.map((d) => <path d={d} fill-rule={ICONS[n].evenodd ? 'evenodd' : undefined} />)}
+      </symbol>
+    ))}
+  </svg>
+)}

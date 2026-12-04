@@ -1,0 +1,129 @@
+---
+// Experience: an M.2 drive, roles stored oldest to newest from the screw to the connector, the current role on the
+// controller; a timing row and year ruler underneath. Port of design/lee-ssd.html.
+import Base from '../components/layout/Base.astro';
+import Stage from '../components/layout/Stage.astro';
+import Intro from '../components/layout/Intro.astro';
+import Details from '../components/layout/Details.astro';
+import Figure from '../components/svg/Figure.astro';
+import Ghost from '../components/svg/Ghost.astro';
+import Net from '../components/svg/Net.astro';
+import Trace from '../components/svg/Trace.astro';
+import EdgeConnector from '../components/svg/EdgeConnector.astro';
+import Socket from '../components/svg/Socket.astro';
+import Screw from '../components/svg/Screw.astro';
+import RoleChip from '../components/parts/RoleChip.astro';
+import { getResource } from '../lib/api';
+import { wrap, clip } from '../lib/text';
+import { chipText, companySize, gridOf, rows, RC } from '../lib/role-chip';
+import { middlePins } from '../lib/geom/pins';
+import type { Detail } from '../lib/detail';
+
+const [profile, experience] = await Promise.all([getResource('profile'), getResource('experience')]);
+const roles = experience.roles;
+const years = (r: (typeof roles)[number]) => `${r.from} – ${r.to ?? 'NOW'}`;
+// the current role glows brightest, the one before it softer, older ones stay dim
+const litOf = (i: number) => (i === roles.length - 1 ? 3 : i === roles.length - 2 ? 2 : 1) as 1 | 2 | 3;
+const details: Detail[] = roles.map((r, i) => ({
+  key: r.id, title: r.company, tag: r.kind === 'CTRL' ? 'U3 · Controller · current role' : `U3 · NAND ${i + 1}`,
+  meta: `${r.title} · ${r.from} – ${r.to ?? 'now'}`,
+  rows: r.highlights.length ? [{ list: r.highlights }] : [{ text: r.impact }],
+}));
+
+// ---- wide: the drive lies flat, screw on the left, connector facing the CPU on the right ----
+// Every chip sits on one grid (lib/role-chip.ts), as tall as the longest role needs; the drive keeps an M.2's long,
+// low proportions around it, with the same 30-unit margin above and below the chips. The controller keeps 44 units
+// clear of the connector edge, where the M-key slot cuts in (the screw end keeps 38).
+const CW = 226, CG = 20, CX = [58, 58 + CW + CG, 58 + 2 * (CW + CG)];
+const grid = gridOf(roles, CW - 2 * RC.PAD);
+const CHW = rows(grid).height;
+const MY = 320, X0 = 20, X1 = CX[2] + CW + 44, Y0 = Math.round(MY - CHW / 2 - 30), Y1 = 2 * MY - Y0, RR = 14, CY = Y0 + 30;
+const drive = `M${X0} ${Y0}H${X1}V${Y1}H${X0}V${MY + RR}A${RR} ${RR} 0 0 0 ${X0} ${MY - RR}Z`;
+// the connector's lanes run on into the CPU, one every 11 units down the edge; none at the M-key notch (centred at MY - 39)
+const LANES = Array.from({ length: Math.floor((Y1 - Y0 - 40) / 11) + 1 }, (_, i) => Y0 + 20 + i * 11).filter((y) => Math.abs(y - (MY - 39)) > 16);
+const CPU_X = X1 + 80;   // the CPU's ghost, just past the lanes
+// the drive's own wiring: the Overview's 8-lane bus between neighbouring chips, level with the controller's middle side
+// pins (the NAND packages carry their pins top and bottom, so the lanes meet their bodies). Each lane carries its bit of
+// "LEE" toward the controller, and runs as one path under the middle chip, so a packet from the oldest chip carries on.
+const links = middlePins(CY, CHW, 8, 8);
+const HY = Y1 + 54, TY = HY + 58, TX = [...CX, CX[2] + CW];
+// the timing row names each role at a readable size, wrapping to two lines ("Software Engineering Intern / (client:
+// Cisco)") instead of shrinking; the band grows to hold the longest
+const band = roles.map((r, i) => clip(wrap(r.title, Math.floor((TX[i + 1] - TX[i] - 30) / 7)), 2));
+const bandH = Math.max(...band.map((b) => b.length)) > 1 ? 44 : 28;
+const hex = (x0: number, x1: number, y: number, h: number) => { const m = h / 2, s = 8; return `M${x0} ${y}L${x0 + s} ${y - m}H${x1 - s}L${x1} ${y}L${x1 - s} ${y + m}H${x0 + s}Z`; };
+// ---- narrow: the drive stands upright, newest at the top by the connector, screw at the bottom ----
+const NX0 = 30, NX1 = 330, NY0 = 60, NR = 12, NMX = (NX0 + NX1) / 2, NCG = 34, NCX = NX0 + 16, NCW = NX1 - NX0 - 32;
+// the controller keeps 40 units clear of the connector edge, where the M-key slot cuts in
+const NTOP = 40;
+// stacked, the chips line nothing up across each other: each lays out its own lines, all at the tallest one's height
+const NROOM = NCW - 2 * RC.PAD, NCO = companySize(roles, NROOM);
+const CH = Math.max(...roles.map((r) => { const t = chipText(r, NROOM, 5, NCO); return rows({ coSize: NCO, coRows: t.company.length, titleRows: t.title.length, bodyRows: t.body.length }).height; })), NY1 = NY0 + NTOP + roles.length * CH + (roles.length - 1) * NCG + 22;
+const narrowDrive = `M${NX0} ${NY0}H${NX1}V${NY1}H${NMX + NR}A${NR} ${NR} 0 0 0 ${NMX - NR} ${NY1}H${NX0}Z`;
+const newestFirst = roles.map((r, i) => ({ r, i })).reverse();
+// stacked newest first (the controller on top): three straight lanes across each gap, pin to pin
+const ny = (k: number) => NY0 + NTOP + k * (CH + NCG), nlinks = middlePins(NCX, NCW, 8, 3);
+---
+<Base title={`${profile.name}'s experience · timing characteristics`} glowAt="58% 46%" current="experience" resumeUrl={profile.resumeUrl}
+      description={`${profile.name}'s experience, drawn as an M.2 drive: every chip is a role, oldest by the screw, current by the connector.`}>
+  <Stage>
+    <Intro heading="Experience"
+           lede="From fixing Cisco access points as an intern, to e-commerce backends at Decathlon, to company data at PrivateCircle today.">
+      <p class="more">Each chip is one role: the company, my title and a headline result.</p>
+      <p class="hint">Hover, tab or tap a chip to read the role.</p>
+    </Intro>
+    <Figure label={`${profile.name}'s experience drawn as an M.2 drive wired to the CPU. Each chip is a role: company, title, years and one result.`}
+            wide={[1000, 740]} narrow={[360, NY1 + 32]} tour={roles.map((r) => r.id)}>
+      <Fragment slot="wide">
+        <Ghost kind="ram" x={110} y={50} w={440} h={66} />
+        <Ghost kind="gpu" x={70} y={680} w={280} h={200} />
+        <Ghost kind="nic" x={420} y={690} w={240} h={130} />
+        <Ghost kind="cpu" x={CPU_X} y={40} w={660} h={660} />
+        <path d={drive} class="paper pcb" />
+        <EdgeConnector x={X1} y={Y0 + 10} len={Y1 - Y0 - 20} d={22} side="r" key={MY - 39 - Y0 - 10} pitch={9} />
+        <Socket x={X1 + 14} y={Y0 + 4} w={18} h={Y1 - Y0 - 8} />
+        <Screw x={X0} y={MY} />
+        <text x={CX[0]} y={Y1 - 9} font-size="12" class="num silk">M.2 2280 · NVMe · EXPERIENCE</text>
+        {LANES.map((y, i) => <>
+          <Trace points={[[X1 + 32, y], [CPU_X - 10, y]]} blip={i % 2 ? undefined : { seed: (i * 7) % 10, inward: i % 4 === 2 }} />
+          <path d={`M${CPU_X - 10} ${y}h12`} class="pin stub" />
+        </>)}
+        <!-- chip to chip: each gap lights with the roles whose data crosses it on the way to the controller -->
+        {links.map((y, k) => <>
+          <Net points={[[CX[2] - 4, y], [CX[0] + CW, y]]} keys={`${roles[0].id} ${roles[2].id}`} square lane={k} />
+          <Net points={[[CX[2] - 4, y], [CX[1] + CW, y]]} keys={roles[1].id} square lane={k} class="over" />
+        </>)}
+        {roles.map((r, i) => <RoleChip role={r} lit={litOf(i)} x={CX[i]} y={CY} w={CW} grid={grid} />)}
+        <!-- the timing diagram, aligned to the chips: one data-valid segment per role, then the year ruler -->
+        <path d={`M${TX[3]} ${HY}H${TX[3] + 26}`} class="thin" />
+        {TX.map((x) => <path d={`M${x} ${Y1 + 8}V${TY - 8}`} class="dash" />)}
+        {roles.map((r, i) => <>
+          <path d={hex(TX[i] + 2, TX[i + 1] - 2, HY, bandH)} class="net hex" data-net={r.id} />
+          {band[i].map((l, k) => <text x={(TX[i] + TX[i + 1]) / 2} y={HY + (k - (band[i].length - 1) / 2) * 16} font-size="14" text-anchor="middle" dominant-baseline="central" class="mk">{l}</text>)}
+        </>)}
+        <path d={`M${TX[0]} ${TY}H${TX[3] + 30}m-8 -5l8 5-8 5`} class="ln" />
+        {[...roles.map((r) => r.from), 'NOW'].map((yv, i) => <>
+          <path d={`M${TX[i]} ${TY - 5}v10`} class="ln" />
+          <text x={TX[i]} y={TY + 28} font-size="14" text-anchor="middle" class={i === roles.length ? 'lt' : 'num yr'}>{yv}</text>
+        </>)}
+        <text x={TX[0]} y={TY + 60} font-size="14" class="num">Time runs left to right, toward the connector and the CPU.</text>
+      </Fragment>
+      <Fragment slot="narrow">
+        <path d={narrowDrive} class="paper pcb" />
+        <EdgeConnector x={NX0 + 10} y={NY0} len={NX1 - NX0 - 20} d={14} side="t" key={NMX - 35 - NX0 - 10} pitch={8} />
+        <Socket x={NX0 + 4} y={NY0 - 22} w={NX1 - NX0 - 8} h={13} />
+        <Screw x={NMX} y={NY1} />
+        {newestFirst.map(({ r, i }, k) => (
+          <RoleChip role={r} lit={litOf(i)} x={NCX} y={ny(k)} w={NCW} h={CH} coSize={NCO} />
+        ))}
+        {nlinks.map((x) => <>
+          <Net points={[[x, ny(2) - 4], [x, ny(1) + CH + 4]]} keys={roles[0].id} square />
+          <Net points={[[x, ny(1) - 4], [x, ny(0) + CH + 4]]} keys={`${roles[0].id} ${roles[1].id}`} square />
+        </>)}
+        <path d={`M14 ${NY1 - 10}V${NY0 + 10}m-5 8l5-8 5 8`} class="ln" />
+        <text x="14" y={NY0 - 4} font-size="11" text-anchor="middle" class="lt">NOW</text>
+      </Fragment>
+      <Details items={details} label="Roles" />
+    </Figure>
+  </Stage>
+</Base>

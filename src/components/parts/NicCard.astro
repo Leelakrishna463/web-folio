@@ -1,0 +1,154 @@
+---
+// The Contact page's network card, the Overview's card at full size and mirrored, so its connector faces the CPU on this
+// page's right: four square RJ45 jacks on the I/O bracket (open to roles), the controller that is Lee's email (the Gmail logo and name; the address is in the page's column), one chip per
+// profile (its logo and name) on a single trace into it and an 8-lane bus out to the keyed PCIe edge (the résumé). The
+// jacks and profiles share one column height; the controller is a compact chip centred between them. Every part is one control: hover, focus or tap reads it in the pane; a second tap or a
+// click acts.
+import Probe from '../svg/Probe.astro';
+import Chip from '../svg/Chip.astro';
+import Led from '../svg/Led.astro';
+import Net from '../svg/Net.astro';
+import Icon from '../svg/Icon.astro';
+import EdgeConnector from '../svg/EdgeConnector.astro';
+import Socket from '../svg/Socket.astro';
+import { fit } from '../../lib/text';
+import { iconFor } from '../../lib/icons';
+import { fingers } from '../../lib/geom/edge';
+import { pinAt, pinCount } from '../../lib/geom/pins';
+import { NIC, NIC_EDGE, narrowFoot } from '../../lib/nic';
+import type { Profile } from '../../lib/schema';
+import type { Pt } from '../../lib/geom/path';
+interface Props { mode: 'wide' | 'narrow'; profile: Profile }
+const { mode, profile } = Astro.props;
+const EMAIL = profile.email, LINK = `LINK UP · ${profile.status.text.toUpperCase()}`;
+const links = profile.links.map((l, i) => {
+  const href = /^https?:/.test(l.url) ? l.url : undefined;
+  return { key: `link${i}`, name: l.name, icon: iconFor(l.name), href, label: `${l.name} profile.${href ? ' Opens in a new tab.' : ''}` };
+});
+const labels = {
+  ports: `Ethernet ports: link up, ${profile.status.text.toLowerCase()}.`,
+  ctrl: `Controller: email ${EMAIL}. Every message gets a reply, usually within ${profile.replyTime}. Activate to copy.`,
+  pcie: 'PCIe connector: ready to slot in. Opens the résumé in a new tab.',
+};
+// a jack's opening, as on the Overview: the mouth, the latch notch below it, and its 8 contacts along the top
+const jack = (x: number, y: number, w: number, h: number) => {
+  const s = w / 40, top = y + h * 0.3, bot = y + h - h * 0.18, nd = (bot - top) * 0.3;
+  return {
+    x, y, w, h, s,
+    mouth: `M${x + 7 * s} ${top}H${x + 33 * s}V${bot - nd}H${x + 25 * s}V${bot}H${x + 15 * s}V${bot - nd}H${x + 7 * s}Z`,
+    contacts: Array.from({ length: 8 }, (_, q) => `M${(x + (10 + (q * 20) / 7) * s).toFixed(1)} ${top}v${(nd * 0.8).toFixed(1)}`).join(''),
+  };
+};
+
+// ---- wide: the jacks on the bracket at the left, then the controller, the profiles, and the connector on the right ----
+const { X0, X1, Y0, Y1 } = NIC, MID = (Y0 + Y1) / 2, P = 9;
+// square jacks and the profile chips share one column height: three profiles ten pins (90) apart, each SH tall
+const JS = 52, JX = X0, SH = 68, STACK = 180 + SH, SX = JX + JS + 324, SW = X1 - 48 - SX, off = (i: number) => i - (links.length - 1) / 2;
+// the controller: 21 pins a side, so its middle pin and its two end pins meet the three profiles; centred in the space
+// between the jacks and the profiles
+const C = { w: 200, h: 200, x: (JX + JS + SX) / 2 - 100, y: MID - 100 };
+const pinY = (k: number) => pinAt(C.y, C.h, P, k), lastPin = pinCount(C.h, P) - 1, midPin = lastPin / 2, jackGap = (STACK - 4 * JS) / 3;
+const jacks = [0, 1, 2, 3].map((k) => {
+  const j = jack(JX, MID - STACK / 2 + k * (JS + jackGap), JS, JS);
+  // each jack on the controller pin nearest its centre (the outer jacks on its end pins, still within the jack)
+  return { k, j, wire: pinY(Math.min(lastPin, Math.max(0, Math.round((j.y + JS / 2 - pinY(0)) / P)))) };
+});
+const edgeYs = fingers(NIC_EDGE).fingers.map((f) => f.y + f.h / 2);
+const chips = links.map((l, i) => {
+  const mid = pinY(midPin + off(i) * 10), below = edgeYs.findIndex((y) => y > mid);   // ten pins apart, each level with its pin
+  // its own 8-lane bus straight to the eight gold fingers centred on it, each lane carrying its bit of "LEE"
+  return { ...l, y: mid - SH / 2, mid, mx: SX + SW / 2, lanes: edgeYs.slice(below - 4, below + 4) };
+});
+
+// ---- narrow: the card stands upright: controller, profiles, then the jacks over the bracket ----
+const NX0 = 24, NX1 = 330, NY0 = 40, NY1 = narrowFoot(links.length), NC = { x: 75, y: 72, w: 180, h: 140 };
+const NS = { x: 50, w: 230, h: 52, y: (i: number) => 242 + i * 66 }, NJY = NS.y(links.length) + 4, NJS = 46;
+const nJacks = [0, 1, 2, 3].map((k) => ({ k, j: jack(NS.x + k * (NJS + (NS.w - 4 * NJS) / 3), NJY, NJS, NJS) }));
+const nPin = (k: number) => pinAt(NC.y, NC.h, 10, k);
+// each profile runs up the left margin into the controller: the furthest runs outermost and lands highest, so none cross
+const nWires = links.map((_, i) => {
+  const col = 42 - i * 6, y = NS.y(i) + NS.h / 2, ey = nPin(3 + (links.length - 1 - i) * 2);
+  return [[NS.x, y], [col, y], [col, ey], [NC.x - 5, ey]] as Pt[];
+});
+// each profile runs out to the connector up the right margin: the furthest runs outermost and lands lowest, so none cross
+const NEDGE = { x: NX1, y: NY0 + 26, len: 148, d: 16, side: 'r' as const, key: 69, pitch: 7, snug: true };
+const nEdge = fingers(NEDGE).fingers.map((f) => f.y + f.h / 2);
+const nBuses = links.map((_, i) => {
+  const col = 292 + i * 10, y = NS.y(i) + NS.h / 2, fy = nEdge[nEdge.length - 7 + i * 3];
+  return [[NS.x + NS.w, y], [col, y], [col, fy], [NX1 + 3, fy]] as Pt[];
+});
+---
+{mode === 'wide' ? <>
+  <rect x={X0} y={Y0} width={X1 - X0} height={Y1 - Y0} class="paper pcb" />
+  <text x={SX} y={Y0 + 34} font-size="13" class="num silk">LEE-NIC · 4 × 2.5 GbE</text>
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} blank>
+    <EdgeConnector {...NIC_EDGE} />
+    <Socket x={X1 + 14} y={NIC_EDGE.y - 6} w={18} h={NIC_EDGE.len + 12} />
+    <text x={X1 + 23} y={MID} font-size="12" text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X1 + 23} ${MID})`}>RÉSUMÉ · PCIe x4</text>
+  </Probe>
+  {chips.map((c) => <Net points={[[SX, c.mid], [C.x + C.w + 6, c.mid]]} keys={`${c.key} ctrl`} square />)}
+  {jacks.map(({ wire }) => <Net points={[[C.x - 6, wire], [JX + JS, wire]]} keys="ports ctrl" square />)}
+  {chips.map((c) => c.lanes.map((y, q) => <Net points={[[X1 + 3, y], [SX + SW, y]]} keys={`${c.key} pcie`} square lane={q} />))}
+  {chips.map((c) => (
+    <Probe key={c.key} label={c.label} href={c.href} blank>
+      <Chip x={SX} y={c.y} w={SW} h={SH} pins="tb" pitch={8} len={4} mark={false}>
+        {c.icon && <Icon name={c.icon} cx={c.mx - 52} cy={c.mid} size={30} />}
+        <text x={c.mx - 26} y={c.mid} font-size="19" dominant-baseline="central" class="lt">{c.name}</text>
+      </Chip>
+    </Probe>
+  ))}
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL}>
+    <Chip x={C.x} y={C.y} w={C.w} h={C.h} pins="tblr" pitch={P} len={6}>
+      <!-- the controller's lid, as on the CPU: an inner outline, the logo and name etched in proportion to the profile chips -->
+      <rect x={C.x + 14} y={C.y + 14} width={C.w - 28} height={C.h - 28} class="thin in" />
+      <Icon name="gmail" cx={C.x + C.w / 2} cy={C.y + C.h / 2 - 14} size={48} />
+      <text x={C.x + C.w / 2} y={C.y + C.h / 2 + 30} font-size="22" text-anchor="middle" dominant-baseline="central" class="lt ctrl-note">Gmail</text>
+    </Chip>
+  </Probe>
+  <Probe key="ports" label={labels.ports}>
+    <rect x={X0 - 24} y={Y0 - 14} width="24" height={Y1 - Y0 + 28} class="paper" />
+    <text x={X0 - 12} y={MID} font-size={fit(LINK, Y1 - Y0, 12, 0.56)} text-anchor="middle" dominant-baseline="central" class="lt" transform={`rotate(-90 ${X0 - 12} ${MID})`}>{LINK}</text>
+    {jacks.map(({ k, j }) => <>
+      <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />
+      <path d={j.mouth} class="hole" />
+      <path d={j.contacts} class="thin" />
+      <Led x={j.x + 5} y={j.y + 5} w={9} h={4} ok />
+      <Led x={j.x + j.w - 14} y={j.y + 5} w={9} h={4} blink delay={k * 0.8} />
+    </>)}
+  </Probe>
+</> : <>
+  <rect x={NX0} y={NY0} width={NX1 - NX0} height={NY1 - NY0} class="paper pcb" />
+  <Probe key="pcie" label={labels.pcie} href={profile.resumeUrl} blank>
+    <rect x={NX1 - 20} y={NY0 + 18} width="44" height="164" class="fill" />
+    <EdgeConnector {...NEDGE} />
+    <Socket x={NX1 + 10} y={NY0 + 18} w={14} h={164} />
+  </Probe>
+  {nWires.map((pts, i) => <Net points={pts} keys={`${links[i].key} ctrl`} r={3} />)}
+  {nBuses.map((pts, i) => <Net points={pts} keys={`${links[i].key} pcie`} r={3} />)}
+  <Probe key="ctrl" label={labels.ctrl} copy={EMAIL}>
+    <Chip x={NC.x} y={NC.y} w={NC.w} h={NC.h} pins="tblr" pitch={10} len={5}>
+      <rect x={NC.x + 10} y={NC.y + 10} width={NC.w - 20} height={NC.h - 20} class="thin in" />
+      <Icon name="gmail" cx={NC.x + NC.w / 2} cy={NC.y + NC.h / 2 - 12} size={40} />
+      <text x={NC.x + NC.w / 2} y={NC.y + NC.h / 2 + 24} font-size="18" text-anchor="middle" dominant-baseline="central" class="lt ctrl-note">Gmail</text>
+    </Chip>
+  </Probe>
+  {links.map((l, i) => { const my = NS.y(i) + NS.h / 2, mx = NS.x + NS.w / 2; return (
+    <Probe key={l.key} label={l.label} href={l.href} blank>
+      <Chip x={NS.x} y={NS.y(i)} w={NS.w} h={NS.h} pins="tb" pitch={8} len={4} mark={false}>
+        {l.icon && <Icon name={l.icon} cx={mx - 48} cy={my} size={28} />}
+        <text x={mx - 24} y={my} font-size="17" dominant-baseline="central" class="lt">{l.name}</text>
+      </Chip>
+    </Probe>
+  ); })}
+  <Probe key="ports" label={labels.ports}>
+    {nJacks.map(({ k, j }) => <>
+      <rect x={j.x} y={j.y} width={j.w} height={j.h} class="body" />
+      <path d={j.mouth} class="hole" />
+      <path d={j.contacts} class="thin" />
+      <Led x={j.x + 4} y={j.y + 4} w={8} h={4} ok />
+      <Led x={j.x + j.w - 12} y={j.y + 4} w={8} h={4} blink delay={k * 0.8} />
+    </>)}
+    <rect x={NX0 - 10} y={NY1} width={NX1 - NX0 + 20} height="24" class="paper" />
+    <text x={(NX0 + NX1) / 2} y={NY1 + 12} font-size={fit(LINK, NX1 - NX0, 10.5, 0.56)} text-anchor="middle" dominant-baseline="central" class="lt">{LINK}</text>
+  </Probe>
+</>}

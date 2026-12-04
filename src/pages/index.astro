@@ -1,0 +1,165 @@
+---
+// Overview: the whole board. Every part connects only to the CPU, by four identical buses turned a quarter at a time.
+// Port of design/lee-board.html.
+import Base from '../components/layout/Base.astro';
+import Stage from '../components/layout/Stage.astro';
+import Intro from '../components/layout/Intro.astro';
+import Details from '../components/layout/Details.astro';
+import Figure from '../components/svg/Figure.astro';
+import Net from '../components/svg/Net.astro';
+import Trace from '../components/svg/Trace.astro';
+import Tag from '../components/svg/Tag.astro';
+import IconDefs from '../components/svg/IconDefs.astro';
+import BoardCpu from '../components/parts/board/BoardCpu.astro';
+import BoardGpu from '../components/parts/board/BoardGpu.astro';
+import BoardNic from '../components/parts/board/BoardNic.astro';
+import BoardRam from '../components/parts/board/BoardRam.astro';
+import BoardSsd from '../components/parts/board/BoardSsd.astro';
+import { getResource } from '../lib/api';
+import { iconFor } from '../lib/icons';
+import { busLanes } from '../lib/geom/bus';
+import { rotate, type Pt } from '../lib/geom/path';
+import type { Detail } from '../lib/detail';
+import { levelName } from '../lib/level';
+
+const [profile, skills, experience, projects, about] = await Promise.all([
+  getResource('profile'), getResource('skills'), getResource('experience'), getResource('projects'), getResource('about'),
+]);
+const up = (s: string) => s.toUpperCase();
+const stack = profile.coreStack.slice(0, 3).join(', ');
+// a repo link is drawn only for a real URL, never for a [bracketed] placeholder
+const projectChips = projects.projects.map((p) => ({ name: up(p.name), repo: p.repo?.startsWith('http') ? p.repo : undefined }));
+const repos = projectChips.filter((p) => p.repo).length;
+// the drive shows years only ("2022–2024", "2024–NOW"); the full months are on the Experience page
+const year = (s: string) => s.match(/\d{4}/)?.[0] ?? s;
+const roles = experience.roles.map((r) => {
+  const from = year(r.from), to = r.to ? year(r.to) : 'NOW';
+  return { company: r.company, years: from === to ? from : `${from}–${to}` };
+});
+// the NIC: email first, then one chip per profile
+const linkNames = profile.links.map((l) => l.name);
+const listed = (names: string[], last: string) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`;
+const channels = ['email', ...linkNames];
+// every icon the board draws (skills, profiles, the email controller), defined once for both builds
+const icons = [...skills.modules.flatMap((m) => m.chips.map((c) => c.name)), ...linkNames, 'email', ...(repos ? ['github'] : [])].map(iconFor).filter((n): n is string => !!n);
+
+// what each part says to screen readers; the wide and narrow builds share these
+const LABEL = {
+  cpu: `U1, CPU: About me. ${profile.name}, ${profile.role}. Opens page 2.`,
+  gpu: `U4, graphics card: Projects. Opens page 4.${repos ? ' Each project with a GitHub icon links to its code.' : ''}`,
+  nic: `U5, network card: Contact by ${listed(channels, 'or')}. Opens page 6.`,
+  ssd: 'U3, SSD: Experience. Roles, oldest to newest. Opens page 3.',
+};
+
+const STICK = ['u2a', 'u2b', 'u2c', 'u2d'];
+const legend = skills.loadLegend as Record<1 | 2 | 3, string>;
+const sticks = skills.modules.map((m, i) => {
+  const names = m.chips.map((c) => c.name);
+  const levels = m.chips.map((c) => ({ load: c.load, text: `${c.name} · ${levelName(c.load, legend).toLowerCase()}` }));
+  return {
+    key: STICK[i], short: m.short, chips: names.map(up),
+    label: `U2, RAM, ${m.group} module: ${names.join(', ')}. Opens Skills, page 5.`,
+    detail: { key: STICK[i], title: m.group, tag: `U2 · DIMM ${m.id}`, meta: `One of ${skills.modules.length} skill modules`,
+      rows: [...levels] },
+  };
+});
+// each part's page on the Overview: a short tour of what its section holds, in the nav's page order
+const span = (r: { from: string; to: string | null }) => { const a = year(r.from), b = r.to ? year(r.to) : 'now'; return a === b ? a : `${a}–${b}`; };
+const details: Detail[] = [
+  { key: 'u1', title: 'About me', tag: 'U1 · CPU', meta: `${profile.fullName} · ${profile.city}`,
+    // a preview of the About page: its own paragraph and points (about.json), not the Overview's summary
+    rows: [{ text: about.intro.lede }, { list: about.intro.points }] },
+  { key: 'u3', title: 'Experience', tag: 'U3 · SSD', meta: `${experience.roles.length} roles, ${experience.roles[0].from} to now`,
+    rows: [{ list: [...experience.roles].reverse().map((r) => `**${r.company}** · ${r.title} · ${span(r)}`) }] },
+  { key: 'u4', title: 'Projects', tag: 'U4 · GPU', meta: `${projects.projects.length} projects`,
+    rows: [{ list: projects.projects.map((p) => `**${p.name}** · ${p.stack.join(', ')}`) }, ...(repos ? [{ text: 'The GitHub icon on a chip opens its code.' }] : [])] },
+  ...sticks.map((s) => s.detail),
+  { key: 'u5', title: 'Contact', tag: 'U5 · NIC', meta: profile.email,
+    rows: [{ text: linkNames.length ? `Email first; ${listed(linkNames, 'and')} too.` : 'One channel: email.' }, { text: `Every message gets a reply, usually within **${profile.replyTime}**.` }] },
+];
+
+// the vertical centre of RAM stick i, where its lanes land
+type Ram = { x: number; y: number; w: number; sh: number; gap: number };
+const stickY = (r: Ram, i: number) => r.y + i * (r.sh + r.gap) + r.sh / 2;
+
+// ---- the wide board: U1 in the middle, lit; one bus shape turned a quarter at a time for each side ----
+const C: Pt = [500, 370], S = 160, N = 12, PITCH = (S - 32) / (N - 1);
+const CL = C[0] - S / 2 - 8, CR = C[0] + S / 2 + 8;
+const lanes = busLanes({ centre: C, pinPitch: PITCH, lanes: 8, bundle: 6, startX: CL, neckX: CL - 8, turnX: 340, slotY: 214, cut0: 4 });
+const RAM: Ram = { x: 730, y: 526, w: 256, sh: 38, gap: 10 };
+// every lane: GPU (left, as drawn), NIC (top), SSD (bottom), and the RAM (right) peeling off two lanes per stick
+const buses = lanes.flatMap((b, k) => {
+  const seed = k % 10, quiet = k % 2 === 1, turn = (q: 0 | 1 | 2 | 3) => b.map((p) => rotate(p, C, q));
+  const r = turn(2), last = r[r.length - 1], stick = 3 - (k >> 1);
+  const y = stickY(RAM, stick) + (k % 2 ? -3 : 3);
+  return [
+    { pts: b, key: 'u4', seed, inward: k % 4 === 2 },
+    { pts: turn(1), key: 'u5', seed: (seed + 3) % 10, inward: k % 4 === 0 },
+    { pts: turn(3), key: 'u3', seed: (seed + 6) % 10, inward: k % 4 === 2 },
+    { pts: [...r, [last[0], y - 6], [last[0] + 6, y], [RAM.x - 11, y]] as Pt[], key: STICK[stick], seed: (seed + 8) % 10, inward: k % 4 === 0 },
+  ].map((l) => ({ ...l, k, blip: quiet ? undefined : { seed: l.seed, inward: l.inward } }));
+});
+
+// ---- the narrow board: U1 on top, the parts stacked below, one bus down the left edge ----
+const NC = { cx: 180, cy: 92, s: 120, n: 8 };
+const pin = (k: number) => NC.cy - NC.s / 2 + 16 + k * (NC.s - 32) / (NC.n - 1);   // y of U1's left-side pin k
+const NR: Ram = { x: 46, y: 566, w: 300, sh: 28, gap: 6 };
+---
+<Base title={`${profile.fullName} · ${profile.role}`} glowAt="64% 52%" current="overview" resumeUrl={profile.resumeUrl}
+      description={`${profile.name}, a ${profile.role.toLowerCase()} in ${profile.city} (${stack}), drawn as a motherboard: every part is a section, and every part connects only to the CPU.`}>
+  <Stage>
+    <Intro heading={profile.fullName} role={profile.headline} lede={profile.summary}>
+      <p class:list={['status', { away: !profile.status.active }]} slot="status"><i aria-hidden="true"></i><b>{profile.status.active ? 'Active' : 'Away'}<span class="sr">:</span></b> {profile.status.text}</p>
+      <ul class="quick">
+        <li><b>{profile.years}</b> years of experience in developing scalable systems</li>
+        <li>Core stack: {profile.coreStack.join(', ')}</li>
+        <li>{profile.location} · {profile.workMode}</li>
+      </ul>
+      <div class="actions">
+        <a class="btn solid" href={profile.resumeUrl} target="_blank" rel="noopener">Résumé PDF <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8M3 5.5 7 9.5l4-4M1 13h12"/></svg></a>
+        <a class="btn" href="/contact">Email Lee</a>
+      </div>
+      <p class="hint">Everything on this board talks to the CPU. Hover a part to see what's inside, or click to open it.</p>
+    </Intro>
+    <Figure label={`The whole board: ${profile.name}'s CPU in the centre, wired to RAM for skills, an SSD for experience, a graphics card for projects and a network card for contact.`}
+            wide={[1000, 740]} narrow={[360, 860]} tour={['u1', 'u3', 'u4', ...STICK, 'u5']} cycle={false}>
+      <Fragment slot="wide">
+        {buses.map((l) => <>
+          <Trace points={l.pts} blip={l.blip} />
+          <Net points={l.pts} keys={`${l.key} u1`} square lane={l.k} class="over" />
+        </>)}
+        <BoardGpu x={94} y={40} w={340} h={160} projects={projectChips} label={LABEL.gpu} />
+        <BoardNic x={670} y={117.5} w={316} h={150} label={LABEL.nic} links={profile.links} email={profile.email} />
+        <BoardSsd x={10} y={492.5} w={320} h={110} roles={roles} label={LABEL.ssd} />
+        <BoardRam {...RAM} sticks={sticks} />
+        <BoardCpu cx={C[0]} cy={C[1]} s={S} n={N} label={LABEL.cpu} />
+        <Tag x={94} y={26} des="U4" name="Projects" />
+        <Tag x={986} y={104} des="U5" name="Contact" anchor="end" />
+        <Tag x={10} y={628} des="U3" name="Experience" />
+        <Tag x={986} y={730} des="U2" name="Skills" anchor="end" />
+        <Tag x={CR + 14} y={290} des="U1" name="About me" />
+        <text x={CR + 14} y="307" font-size="12.5" class="num">the CPU: every part</text>
+        <text x={CR + 14} y="322" font-size="12.5" class="num">connects only here</text>
+      </Fragment>
+      <Fragment slot="narrow">
+        <Net points={[[112, pin(5)], [27, pin(5)], [27, 366], [180, 366], [180, 362]]} keys="u4 u1" r={6} />
+        <Net points={[[112, pin(4)], [17, pin(4)], [17, 458], [18, 458]]} keys="u5 u1" r={6} />
+        {STICK.map((key, i) => <Net points={[[112, pin(3)], [12, pin(3)], [12, stickY(NR, i)], [NR.x - 11, stickY(NR, i)]]} keys={`${key} u1`} r={6} />)}
+        <Net points={[[112, pin(2)], [7, pin(2)], [7, 765], [26, 765]]} keys="u3 u1" r={6} />
+        <BoardCpu {...NC} label={LABEL.cpu} />
+        <Tag x={180} y={192} des="U1" name="About me" anchor="middle" />
+        <BoardGpu x={44} y={220} w={300} h={128} projects={projectChips} label={LABEL.gpu} />
+        <Tag x={344} y={384} des="U4" name="Projects" anchor="end" />
+        <BoardNic x={32} y={404} w={300} h={108} label={LABEL.nic} links={profile.links} email={profile.email} />
+        <Tag x={32} y={540} des="U5" name="Contact" />
+        <BoardRam {...NR} sticks={sticks} />
+        <Tag x={46} y={712} des="U2" name="Skills" />
+        <BoardSsd x={40} y={738} w={292} h={80} flip roles={roles} label={LABEL.ssd} />
+        <Tag x={40} y={842} des="U3" name="Experience" />
+      </Fragment>
+      <Details items={details} label="Board parts" />
+      <IconDefs names={icons} />
+    </Figure>
+  </Stage>
+</Base>
+

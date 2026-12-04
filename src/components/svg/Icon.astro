@@ -1,0 +1,7 @@
+---
+// A brand icon (defined once by IconDefs), centred on (cx, cy) and fitted inside size × h units (h defaults to size, a
+// square), in the board's amber
+interface Props { name: string; cx: number; cy: number; size: number; h?: number }
+const { name, cx, cy, size, h = size } = Astro.props;
+---
+<use href={`#i-${name}`} x={cx - size / 2} y={cy - h / 2} width={size} height={h} class={`ico ico-${name}`} />
