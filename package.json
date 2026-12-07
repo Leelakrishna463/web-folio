@@ -9,7 +9,8 @@
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "test": "node scripts/vitest.mjs run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "astro": "^5.18.2"

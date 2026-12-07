@@ -53,3 +53,6 @@ next-env.d.ts
 
 # agent worktrees
 .claude/worktrees/
+.agents/*
+.claude/*
+.vscode/*
