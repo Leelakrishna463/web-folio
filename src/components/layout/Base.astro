@@ -30,6 +30,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta name="theme-color" content="#060708">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Leelakrishna Thiyagarajan">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={new URL('/og.png', Astro.site)}>
+  <meta name="twitter:card" content="summary_large_image">
   <ClientRouter />
   <!-- no script: the facts list is shown under the drawing, not only read out -->
   <noscript><style is:inline>ul.sr { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin: 20px 0 0; padding-left: 1.2em; font: 15px/1.5 var(--font); color: var(--ink); }</style></noscript>
