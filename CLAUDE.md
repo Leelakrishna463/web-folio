@@ -1,4 +1,4 @@
-# lee.sh: portfolio site
+# iamlee.dev: portfolio site
 
 Portfolio for Lee, a backend engineer (Python / Django / PostgreSQL, Bengaluru) targeting senior backend roles.
 Serves **two audiences at once**: recruiters/HR (plain-English labels, obvious facts) and engineers (accurate
@@ -68,8 +68,7 @@ contact page; the light "datasheet" theme.
 
 ## Next steps
 
-1. Replace every `[bracketed]` placeholder in `src/data/api/v1/*.json` with Lee's real details (companies, roles,
-   years, projects, impact, email, résumé URL, reply time). Fill the 7 skill levels left as `"[level]"` in
-   `skills.json` (1 Familiar, 2 Proficient, 3 Expert).
-2. Deploy to Vercel and connect the domain (lee.sh or lee.dev).
+1. Domain: `iamlee.dev` (the `site` in `astro.config.mjs`); connect it in Vercel if not done yet.
+2. The social card `public/og.png` is drawn by `npm run og` (`scripts/og.mjs`) from `profile.json`; rerun it after
+   changing the name, headline or status.
 3. When a real API exists, set `LEE_API_BASE` in Vercel; the JSON schema is the contract.

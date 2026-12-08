@@ -48,7 +48,7 @@ backend engineer thinks about systems around a core.
 
 ## Brand Commitments
 
-- Name / domain: lee.sh (lee.dev as alternative). Bits on the buses spell "LEE" in ASCII.
+- Name / domain: iamlee.dev. Bits on the buses spell "LEE" in ASCII.
 - Rejected forever: terminal-only page, realistic 3D / Three.js parts, curved buses, adjacent-pin comb wiring,
   separate floating info card/box, "plug the cable in" NIC, rear-I/O panel with one port per contact channel,
   TCP-handshake contact page.

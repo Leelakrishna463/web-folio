@@ -12,7 +12,7 @@ const fixtures = () => ({
   },
 });
 
-// lee.sh: every page is prerendered to static HTML; interactivity is a few small vanilla-TS modules per page
+// iamlee.dev: every page is prerendered to static HTML; interactivity is a few small vanilla-TS modules per page
 export default defineConfig({
   site: 'https://iamlee.dev',
   output: 'static',
